@@ -2249,7 +2249,7 @@ DL.MKT = (function () {
     var k = "d2:" + sym;
     if (!force) { var hit = fresh(k, ttlDaily()); if (hit) return Promise.resolve(hit); }
     return shared(k, function () {
-      return slot(function () { return getJSON(chartURL(sym, "range=2y&interval=1d&includePrePost=false"), 10000, true); }, prio)
+      return slot(function () { return getJSON(chartURL(sym, "range=2y&interval=1d&includePrePost=false"), 10000, true, prio === 2); }, prio)
         .then(function (j) {
           var d = parseChart(j, true);
           if (!d) throw new Error("sin_datos");
@@ -2273,7 +2273,7 @@ DL.MKT = (function () {
     var ttl = clock().open ? 4 * 60000 : 30 * 60000;
     if (!force) { var hit = fresh(k, ttl); if (hit) return Promise.resolve(hit); }
     return shared(k, function () {
-      return slot(function () { return getJSON(chartURL(sym, "range=5d&interval=30m&includePrePost=false")); }, prio)
+      return slot(function () { return getJSON(chartURL(sym, "range=5d&interval=30m&includePrePost=false"), null, false, prio === 2); }, prio)
         .then(function (j) {
           var d = parseChart(j, false);
           if (!d) throw new Error("sin_datos");
@@ -2589,7 +2589,7 @@ DL.MKT = (function () {
     if (!s || !f.stooq) return Promise.reject(new Error("no_stooq"));
     var ymd = function (ms) { return new Date(ms).toISOString().slice(0, 10).replace(/-/g, ""); };
     var url = "https://stooq.com/q/d/l/?s=" + encodeURIComponent(s) + "&i=" + f.stooq + "&d1=" + ymd(from) + "&d2=" + ymd(to);
-    return getRaw(url, { text: true, noDirect: true, big: true, timeout: 10000,
+    return getRaw(url, { text: true, noDirect: true, big: true, timeout: 10000, force: true,
       check: function (txt) { return /^\s*Date,Open,High,Low,Close/i.test(txt) ? null : new Error("stooq_sin_datos"); }
     }).then(function (txt) {
       var bars = [];
@@ -2623,7 +2623,7 @@ DL.MKT = (function () {
     function viaYahoo() {
       var qs = "period1=" + Math.floor(cr.from / 1000) + "&period2=" + Math.floor(cr.to / 1000) +
         "&interval=" + f.y + "&includePrePost=false&events=div%2Csplits";
-      return slot(function () { return getJSON(chartURL(sym, qs), 12000, true, !!force); }, 2).then(function (j) {
+      return slot(function () { return getJSON(chartURL(sym, qs), 12000, true, true); }, 2).then(function (j) {
         var d = parseChart(j, !!f.daily);
         if (!d) throw new Error("sin_datos");
         if (f.agg) {
@@ -4065,7 +4065,9 @@ DL.CH = (function () {
    Módulo 5/6 — vistas: Hoy, Watchlist y ficha del activo
    ============================================================ */
 
-DL.data = { bySym: {}, an: {}, bench: null, loading: false, error: null, intraBySym: {}, intraLoading: {}, week: {}, weekLoading: false };
+DL.data = { bySym: {}, an: {}, bench: null, loading: false, error: null, intraBySym: {}, intraLoading: {}, week: {}, weekLoading: false,
+            intraFail: {}, dailyFail: {} };   // cuándo falló cada carga: evita reintentar en bucle
+DL.FAIL_WAIT = 90000;                      // tras un fallo, no se reintenta solo antes de 90 s (sí con ⟳ o Reintentar)
 
 /* semana intradía de la watchlist (mini gráficos). No bloquea nada: llega y se repinta. */
 DL.loadWeek = function (force) {
@@ -4889,10 +4891,25 @@ DL.openAsset = function (sym) {
   DL.go("asset");
   var cached = DL.data.bySym[sym];
   if (!cached || cached.closesOnly || cached.cachedAt) {
+    delete DL.data.dailyFail[sym];
+    DL.data.dailyLoading = DL.data.dailyLoading || {};
+    DL.data.dailyLoading[sym] = true;
     DL.MKT.daily(sym, false, 2).then(function (d) {
+      DL.data.dailyLoading[sym] = false; delete DL.data.dailyFail[sym];
       DL.data.bySym[d.symbol || sym] = d; DL.recomputeOne(d.symbol || sym); DL.renderSoon();
-    }).catch(function () { DL.renderSoon(); });
+    }).catch(function (e) {
+      DL.data.dailyLoading[sym] = false;
+      DL.data.dailyFail[sym] = { at: Date.now(), err: (e && e.message) || "error" };
+      DL.renderSoon();
+    });
   }
+};
+/* reintento manual desde la ficha: limpia los fallos y la pausa de red */
+DL.retryAsset = function (sym) {
+  DL.MKT.wake();
+  delete DL.data.intraFail[sym]; delete DL.data.dailyFail[sym];
+  DL.data.intraLoading[sym] = false;
+  DL.openAsset(sym);
 };
 
 DL.addDiary = function (sym, kind, text, px) {
@@ -5031,11 +5048,20 @@ DL.VIEW_asset = function (root) {
   var M = DL.mode();
 
   if (!d) {
+    var dfail = DL.data.dailyFail[sym];
     root.innerHTML = backBtn +
       '<section class="card"><div class="head"><h3>' + DL.esc(sym) + "</h3></div>" +
-      '<p class="mute" style="font-size:13px"><span class="spin"></span> ' + DL.esc(T("Cargando datos de mercado…", "Loading market data…")) + "</p></section>";
+      (dfail
+        ? '<p style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:10px">' +
+          DL.esc(T("No pude traer datos de " + sym + " por ninguna fuente (" + dfail.err + "). Puede ser la red o que el símbolo no exista.",
+                   "Couldn't load data for " + sym + " from any source (" + dfail.err + "). It may be the network or the symbol may not exist.")) + "</p>" +
+          '<button type="button" class="btn sm p" id="btnRetryAsset">' + DL.esc(T("Reintentar", "Retry")) + "</button>"
+        : '<p class="mute" style="font-size:13px"><span class="spin"></span> ' + DL.esc(T("Cargando datos de mercado…", "Loading market data…")) + "</p>") +
+      "</section>";
     var bkE = DL.$("#btnBack", root);
     if (bkE) bkE.onclick = function () { DL.go(DL.current.from || "watch"); };
+    var rtE = DL.$("#btnRetryAsset", root);
+    if (rtE) rtE.onclick = function () { DL.retryAsset(sym); };
     return;
   }
 
@@ -5044,20 +5070,32 @@ DL.VIEW_asset = function (root) {
   /* rango elegido: 1D y 1W usan velas intradía (30m), el resto velas diarias */
   var rdef = DL.ASSET_RANGES.filter(function (r) { return r.key === DL.current.range; })[0] || DL.ASSET_RANGES[3];
   var isIntra = !!rdef.intraday;
-  var chartBars = null, chartCount = 90;
+  var chartBars = null, chartCount = 90, intraFallback = false, closesFallback = false;
   if (isIntra) {
     var intra = DL.data.intraBySym[sym];
+    var ifail = DL.data.intraFail[sym];
     if (intra) {
       chartBars = rdef.key === "1D" ? DL.lastSessionBars(intra.bars) : intra.bars;
       chartCount = chartBars.length;
+    } else if (ifail && Date.now() - ifail < DL.FAIL_WAIT) {
+      intraFallback = true;                       // falló hace poco: NO se vuelve a pedir en cada cuadro
     } else if (!DL.data.intraLoading[sym]) {
       DL.data.intraLoading[sym] = true;
       DL.MKT.intraday(sym, false, 2).then(function (d2) {
-        DL.data.intraBySym[sym] = d2; DL.data.intraLoading[sym] = false; DL.renderSoon();
-      }).catch(function () { DL.data.intraLoading[sym] = false; DL.renderSoon(); });
+        DL.data.intraBySym[sym] = d2; DL.data.intraLoading[sym] = false; delete DL.data.intraFail[sym]; DL.renderSoon();
+      }).catch(function () {
+        DL.data.intraLoading[sym] = false; DL.data.intraFail[sym] = Date.now(); DL.renderSoon();
+      });
+    }
+    // sin intradía: se muestran las velas diarias que ya hay, con aviso — nunca un spinner eterno
+    if (intraFallback && d.bars && d.bars.length > 1) {
+      isIntra = false; chartBars = d.bars; chartCount = rdef.key === "1D" ? 22 : 30;
     }
   } else if (!d.closesOnly) {
     chartBars = d.bars; chartCount = rdef.days;
+  } else if (DL.data.dailyFail[sym] || !(DL.data.dailyLoading || {})[sym]) {
+    // solo hay cierres (lista rápida) y las velas completas no llegaron: se dibuja lo que hay
+    closesFallback = true; chartBars = d.bars; chartCount = Math.min(rdef.days || 90, d.bars.length);
   }
   var rngChg = DL.rangeChange(d, an, rdef);
   var sess = DL.sess(d);
@@ -5108,7 +5146,16 @@ DL.VIEW_asset = function (root) {
     '<span class="n ' + DL.tone(rngChg) + '" style="font-size:12px">' + DL.esc(DL.rangeLabel(rdef)) + " " + (rngChg == null ? "—" : DL.pct(rngChg)) + "</span></div>" +
     '<div style="margin-top:6px">' + DL.smaKey() + "</div>";
   html += '<div class="chartbox" style="margin-top:8px"><canvas id="assetChart"></canvas></div>';
-  if (isIntra && !chartBars) {
+  if (intraFallback || closesFallback) {
+    html += '<div class="row" style="margin-top:6px;gap:8px;justify-content:space-between;flex-wrap:nowrap">' +
+      '<p style="font-size:11px;color:var(--amber);line-height:1.45;margin:0">' +
+      DL.esc(intraFallback
+        ? T("Las velas intradía no respondieron ahora. Muestro las velas diarias de las últimas sesiones.",
+            "Intraday candles didn't respond right now. Showing daily candles for the latest sessions.")
+        : T("Las velas completas no respondieron. Muestro solo los cierres que ya tenía.",
+            "Full candles didn't respond. Showing only the closes I already had.")) + "</p>" +
+      '<button type="button" class="btn sm" id="btnRetryChart">' + DL.esc(T("Reintentar", "Retry")) + "</button></div>";
+  } else if (isIntra && !chartBars) {
     html += '<p class="mute" style="font-size:11.5px;margin-top:6px"><span class="spin"></span> ' + DL.esc(T("Cargando velas intradía…", "Loading intraday candles…")) + "</p>";
   } else if (isIntra) {
     html += '<p style="font-size:11px;color:var(--faint);margin-top:6px">' +
@@ -5311,6 +5358,8 @@ DL.VIEW_asset = function (root) {
   DL.$$("#rangeSeg button", root).forEach(function (b) {
     b.onclick = function () { DL.current.range = b.dataset.r; DL.render(); };
   });
+  var rcE = DL.$("#btnRetryChart", root);
+  if (rcE) rcE.onclick = function () { DL.retryAsset(sym); };
   var techCount = isIntra ? 30 : rdef.days;
   var rsiCv = DL.$("#rsiChart", root), macdCv = DL.$("#macdChart", root);
   if (rsiCv && !d.closesOnly) DL.CH.rsiPanel(rsiCv, d.bars, { count: techCount });
@@ -9780,6 +9829,8 @@ DL.render = function () {
   };
   document.getElementById("btnRefresh").onclick = function () {
     if (!DL.S.profile.setup || DL.data.loading) return;
+    DL.data.intraFail = {}; DL.data.dailyFail = {};
+    if (DL.route === "asset" && DL.current.sym) { DL.retryAsset(DL.current.sym); }
     if (DL.route === "radar") { DL.loadRadar(true); DL.FISH.scan(true); }
     DL.sync(true, function () { DL.toast(T("Precios actualizados", "Prices updated")); });
   };
