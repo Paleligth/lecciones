@@ -1838,6 +1838,26 @@ DL.MKT = (function () {
     { id: "corsfix",    name: "corsfix.com",     f: function (u) { return "https://proxy.corsfix.com/?" + u; } },
     { id: "thingproxy", name: "thingproxy",      small: true, f: function (u) { return "https://thingproxy.freeboard.io/fetch/" + u; } }
   ];
+  /* FUENTE PROPIA: función "market" en tu proyecto de Supabase. Pide a Yahoo desde el
+     servidor (sin el bloqueo CORS del navegador), así que no depende de proxies públicos.
+     Solo entra a la lista si respondió a la prueba (ping): si no está instalada, no estorba. */
+  var OWN = { id: "palekor", name: "Palekor · Supabase",
+              url: "https://bbrdmddytqvwpbuuaqsc.supabase.co/functions/v1/market" };
+  var OWN_KEY = "dlab.own.v1";
+  function ownState() { try { return JSON.parse(localStorage.getItem(OWN_KEY) || "null"); } catch (e) { return null; } }
+  function ownReady() { var s = ownState(); return !!(s && s.ok && Date.now() - s.at < 12 * 3600000); }
+  function ownURL(u) { return OWN.url + "?url=" + encodeURIComponent(u); }
+  function probeOwn(force) {
+    var s = ownState();
+    if (!force && s && Date.now() - s.at < (s.ok ? 3600000 : 1800000)) return Promise.resolve(!!s.ok);
+    var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 6000);
+    function save(ok) { try { localStorage.setItem(OWN_KEY, JSON.stringify({ ok: ok, at: Date.now() })); } catch (e) {} return ok; }
+    return fetch(OWN.url + "?ping=1", { signal: ctl.signal, cache: "no-store", credentials: "omit" })
+      .then(function (r) { clearTimeout(tm); return r.ok ? r.json() : null; })
+      .then(function (j) { var ok = save(!!(j && j.ok)); if (ok) { netOk(); routeOk(OWN.id, 300); } return ok; })
+      .catch(function () { clearTimeout(tm); return save(false); });
+  }
+
   var health = {};
   try { health = JSON.parse(localStorage.getItem(HEALTH_KEY) || "{}") || {}; } catch (e) { health = {}; }
   var healthT = null;
@@ -1871,6 +1891,7 @@ DL.MKT = (function () {
       list.push({ id: "custom", name: T("tu proxy", "your proxy"), u: custom.indexOf("{url}") >= 0
         ? custom.replace("{url}", encodeURIComponent(url)) : custom + encodeURIComponent(url) });
     }
+    if (ownReady() && (yahoo || /stooq\.com/.test(url))) list.push({ id: OWN.id, name: OWN.name, u: ownURL(url), own: true });
     ROUTES.forEach(function (r) {
       if (r.yahooOnly && !yahoo) return;
       if (r.direct && opts.noDirect) return;
@@ -1882,7 +1903,7 @@ DL.MKT = (function () {
     list.forEach(function (r, i) {
       var h = health[r.id] || {};
       var cool = h.cool && h.cool > now;
-      r.rank = (cool ? 1e9 + (h.cool - now) : 0) + (r.id === pref ? -1e6 : 0) + (r.id === "custom" ? -2e6 : 0) +
+      r.rank = (cool ? 1e9 + (h.cool - now) : 0) + (r.id === pref ? -1e6 : 0) + (r.id === "custom" ? -2e6 : 0) + (r.own ? -3e6 : 0) +
         (h.ms || 2500) + (h.streak || 0) * 4000 + i;
     });
     list.sort(function (a, b) { return a.rank - b.rank; });
@@ -1973,6 +1994,7 @@ DL.MKT = (function () {
             pending--;
             if (ctl.mine && !timedOut) return;            // la cancelamos nosotros porque otra ganó
             if (timedOut) e = new Error("timeout");
+            if (r.own && definitive(e) && !/^yahoo_/.test(e.message || "")) e = new Error("propia_" + e.message);
             if (!definitive(e) && !e.content) routeBad(r.id, e.message || String(e));
             if (done) return;
             if (e && e.name !== "AbortError") lastError = e;
@@ -2115,7 +2137,8 @@ DL.MKT = (function () {
   /* prueba de salud de todas las rutas, para la pantalla de Ajustes */
   function testRoutes(onEach) {
     var url = BASE + "/v8/finance/chart/SPY?range=1d&interval=1d";
-    var all = ROUTES.map(function (r) { return { id: r.id, name: r.name, u: r.f(url) }; });
+    var all = [{ id: OWN.id, name: OWN.name, u: ownURL(url), own: true }].concat(ROUTES.map(function (r) { return { id: r.id, name: r.name, u: r.f(url) }; }));
+    probeOwn(true);
     var custom = (DL.S.profile.proxy || "").trim();
     if (custom) all.unshift({ id: "custom", name: T("tu proxy", "your proxy"),
       u: custom.indexOf("{url}") >= 0 ? custom.replace("{url}", encodeURIComponent(url)) : custom + encodeURIComponent(url) });
@@ -2138,6 +2161,7 @@ DL.MKT = (function () {
   function sources() {
     var now = Date.now();
     var ids = ((DL.S.profile.proxy || "").trim() ? [{ id: "custom", name: T("tu proxy", "your proxy") }] : [])
+      .concat([{ id: OWN.id, name: OWN.name + (ownReady() ? "" : T(" · no instalada", " · not installed")) }])
       .concat(ROUTES.map(function (r) { return { id: r.id, name: r.name }; }))
       .concat([{ id: "binance", name: "Binance (cripto)" }]);
     return ids.map(function (r) {
@@ -2257,8 +2281,16 @@ DL.MKT = (function () {
           return d;
         }).catch(function (e) {
           if (definitive(e) && !cryptoPair(sym)) throw e;
-          // Yahoo no respondió: otra fuente (Binance para cripto, Stooq para acciones)
-          return altDaily(sym, 2).then(function (d) { write(k, d); return d; }).catch(function () {
+          // 2 años es una respuesta grande: los proxies públicos a veces se quedan sin tiempo (408).
+          // Primero 6 meses por Yahoo (4× más pequeña); luego Stooq / Binance; luego la caché.
+          var small = cryptoPair(sym) ? Promise.reject(e) :
+            getJSON(chartURL(sym, "range=6mo&interval=1d&includePrePost=false"), 10000, false, prio === 2).then(function (j) {
+              var d = parseChart(j, true);
+              if (!d) throw new Error("sin_datos");
+              d.short = true;                    // menos historia: la SMA 200 puede faltar
+              return d;
+            });
+          return small.catch(function () { return altDaily(sym, 2).then(function (d) { write(k, d); return d; }); }).catch(function () {
             var s = stale(k);
             if (s && !definitive(e)) return Object.assign({}, s, { stale: true });
             throw e;
@@ -2665,6 +2697,7 @@ DL.MKT = (function () {
     broken: function () { return broken() ? brk.until - Date.now() : 0; },
     lastSource: function () { return lastSource; },
     wake: function () { netOk(); },
+    probeOwn: probeOwn, ownReady: ownReady,
     daily: daily, intraday: intraday, history: history, search: search, refresh: refresh,
     spark: spark, scan: scan, quick: quick, peek: peek, peekSpark: peekSpark, week: week, peekWeek: peekWeek,
     clock: clock, openInstant: openInstant, lastFailure: lastFailure,
@@ -4907,6 +4940,7 @@ DL.openAsset = function (sym) {
 /* reintento manual desde la ficha: limpia los fallos y la pausa de red */
 DL.retryAsset = function (sym) {
   DL.MKT.wake();
+  if (DL.MKT.probeOwn) DL.MKT.probeOwn(true);
   delete DL.data.intraFail[sym]; delete DL.data.dailyFail[sym];
   DL.data.intraLoading[sym] = false;
   DL.openAsset(sym);
@@ -5055,11 +5089,17 @@ DL.VIEW_asset = function (root) {
         ? '<p style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:10px">' +
           DL.esc(T("No pude traer datos de " + sym + " por ninguna fuente (" + dfail.err + "). Puede ser la red o que el símbolo no exista.",
                    "Couldn't load data for " + sym + " from any source (" + dfail.err + "). It may be the network or the symbol may not exist.")) + "</p>" +
-          '<button type="button" class="btn sm p" id="btnRetryAsset">' + DL.esc(T("Reintentar", "Retry")) + "</button>"
+          '<div class="row" style="gap:7px"><button type="button" class="btn sm p" id="btnRetryAsset">' + DL.esc(T("Reintentar", "Retry")) + "</button>" +
+          '<button type="button" class="btn sm g" id="btnSrcAsset">' + DL.esc(T("Fuentes de datos", "Data sources")) + "</button></div>" +
+          (DL.MKT.ownReady() ? "" : '<p style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:10px">' +
+            DL.esc(T("Los proxies públicos gratuitos se saturan seguido. La solución estable es activar tu fuente propia en Supabase (una sola vez).",
+                     "Free public proxies get overloaded often. The stable fix is to turn on your own source in Supabase (one time).")) + "</p>")
         : '<p class="mute" style="font-size:13px"><span class="spin"></span> ' + DL.esc(T("Cargando datos de mercado…", "Loading market data…")) + "</p>") +
       "</section>";
     var bkE = DL.$("#btnBack", root);
     if (bkE) bkE.onclick = function () { DL.go(DL.current.from || "watch"); };
+    var srE = DL.$("#btnSrcAsset", root);
+    if (srE) srE.onclick = function () { DL.sourcesSheet(); };
     var rtE = DL.$("#btnRetryAsset", root);
     if (rtE) rtE.onclick = function () { DL.retryAsset(sym); };
     return;
@@ -9811,6 +9851,7 @@ DL.render = function () {
 
 /* ---------- arranque ---------- */
 (function boot() {
+  try { DL.MKT.probeOwn(false).then(function (ok) { if (ok && DL.route === "asset" && DL.current.sym && DL.data.dailyFail[DL.current.sym]) DL.retryAsset(DL.current.sym); }); } catch (e) {}
   DL.load();
   if (DL.S.profile.bench) DL.BENCH = DL.S.profile.bench;
   DL.modeId = "market";               // siempre arranca SIN estrategia, mirando el mercado del día
