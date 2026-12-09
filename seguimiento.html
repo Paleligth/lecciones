@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#140E1A">
+<meta name="robots" content="noindex, nofollow">
+<title>Seguimiento · ProfGermandario</title>
+<link rel="icon" href="https://palekor.github.io/lecciones/profgermandario-logo-clean.png">
+<link rel="apple-touch-icon" href="https://palekor.github.io/lecciones/profgermandario-logo-clean.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seguimiento">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#140E1A; --surface:#1C1524; --surface-2:#261D30; --line:rgba(243,237,226,.10); --line-strong:rgba(243,237,226,.22);
+  --text:#F3EDE2; --muted:#A89DB2; --faint:#6E6478;
+  --gold:#CFA85A; --gold-soft:rgba(207,168,90,.14); --on-gold:#1B1307;
+  --sage:#93B89C; --sage-soft:rgba(147,184,156,.15); --coral:#E0917A; --coral-soft:rgba(224,145,122,.15); --violet:#8A76C2; --violet-soft:rgba(138,118,194,.16);
+  --display:"Fraunces", Georgia, serif; --body:"Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r-lg:20px; --r-md:14px; --r-sm:10px; --pad:clamp(16px,4.5vw,28px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:400 15px/1.5 var(--body);min-height:100vh;padding-bottom:calc(84px + var(--safe-b))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--gold)}
+.wrap{max-width:780px;margin:0 auto;padding:0 var(--pad)}
+.display{font-family:var(--display);font-weight:500;letter-spacing:-.01em;line-height:1.15}
+.kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .small{font-size:13px} .tiny{font-size:12px}
+.mt{margin-top:14px} .mt2{margin-top:24px} .mt3{margin-top:36px}
+.row{display:flex;align-items:center;gap:10px} .between{justify-content:space-between} .wrapf{flex-wrap:wrap} .grow{flex:1;min-width:0}
+.hide{display:none!important}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,rgba(20,14,26,0));padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:30px;height:30px;border-radius:8px;object-fit:cover;background:var(--surface-2)}
+.brand b{font-family:var(--display);font-weight:500;font-size:18px}
+.brand span{font-size:12px;color:var(--muted);display:block;line-height:1.1}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;padding:6px 0}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
+.card.tight{padding:14px}
+.well{background:var(--surface-2);border-radius:var(--r-md);padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 12px 10px}
+.stat b{font-family:var(--display);font-size:26px;font-weight:500;display:block;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.warn b{color:var(--gold)} .stat.bad b{color:var(--coral)} .stat.ok b{color:var(--sage)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:11px 18px;font-weight:600;font-size:14px;border:1px solid var(--line-strong);background:var(--surface-2);min-height:44px}
+.btn.gold{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--coral);border-color:rgba(224,145,122,.4);background:transparent}
+.btn.sm{padding:7px 12px;min-height:34px;font-size:13px}
+.btn.block{width:100%}
+.link{color:var(--gold);font-weight:600;font-size:13.5px;padding:4px 0}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border:1px solid var(--line)}
+.icon-btn:active{background:var(--surface-2)}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--sage-soft);color:var(--sage)} .chip.warn{background:var(--gold-soft);color:var(--gold)} .chip.bad{background:var(--coral-soft);color:var(--coral)} .chip.vi{background:var(--violet-soft);color:#B9A8EC}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+/* inputs */
+.field{display:block;margin-top:14px}
+.field>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.input,select.input,textarea.input{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 12px;outline:none;font-size:15px}
+.input:focus{border-color:var(--gold)}
+textarea.input{min-height:78px;resize:vertical;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:var(--surface-2);border-radius:999px;padding:3px;gap:2px;overflow-x:auto}
+.seg button{flex:1;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line-strong)}
+.search{position:relative}
+.search input{padding-left:38px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)}
+
+/* student list */
+.slist{display:grid;gap:10px}
+.scard{display:block;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;position:relative;overflow:hidden}
+.scard:active{background:var(--surface-2)}
+.scard .name{font-family:var(--display);font-size:19px;font-weight:500}
+.scard .where{font-size:13.5px;color:var(--muted);margin-top:2px}
+.scard .where b{color:var(--text);font-weight:600}
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--gold));border-radius:99px}
+.ticks{display:grid;grid-template-columns:repeat(var(--n,17),1fr);gap:3px;margin-top:10px}
+.ticks i{height:7px;border-radius:3px;background:var(--surface-2)}
+.ticks i.x{background:transparent;border:1px dashed var(--line-strong);height:7px}
+.ticks i.d{background:var(--sage)} .ticks i.n{background:var(--gold)} .ticks i.g{background:var(--coral)}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:17px;background:var(--violet-soft);color:#C9BBF5}
+
+/* detail */
+.hero-name{font-size:clamp(26px,7vw,34px)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:18px;overflow-x:auto;scrollbar-width:none}
+.tabs button{padding:10px 14px;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--text);border-color:var(--gold)}
+.now-card{background:linear-gradient(135deg,rgba(138,118,194,.20),rgba(207,168,90,.10));border:1px solid rgba(207,168,90,.28);border-radius:var(--r-lg);padding:18px}
+.now-card h2{font-size:24px;margin-top:6px}
+.gap{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.gap:first-child{border-top:0}
+
+/* checklist */
+.phase{margin-top:26px}
+.phase-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.phase-head h3{font-family:var(--display);font-weight:500;font-size:19px}
+.mission{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);margin-top:8px;overflow:hidden}
+.mission.is-now{border-color:rgba(207,168,90,.45)}
+.mhead{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px}
+.mhead .mt-title{flex:1;min-width:0;text-align:left}
+.mhead .mt-title b{font-weight:600;font-size:15px;display:block}
+.mhead .mt-title span{font-size:12.5px;color:var(--muted)}
+.mnum{font-family:var(--display);color:var(--faint);font-size:14px;width:22px;text-align:center;flex:none}
+.cb{width:30px;height:30px;border-radius:9px;border:1.8px solid var(--line-strong);flex:none;display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+.cb svg{opacity:0;transform:scale(.6);transition:.15s}
+.cb.on{background:var(--sage);border-color:var(--sage);color:#10200F}
+.cb.on svg{opacity:1;transform:none}
+.cb.sm{width:24px;height:24px;border-radius:7px}
+.mbody{border-top:1px solid var(--line);padding:6px 14px 14px 14px;background:rgba(0,0,0,.12)}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0}
+.item p{flex:1;font-size:14px}
+.item p.done{color:var(--muted)}
+.chev{color:var(--faint);transition:.2s;flex:none}
+.chev.open{transform:rotate(90deg)}
+.count{font-size:12px;color:var(--faint);white-space:nowrap}
+
+.mission.out{opacity:.55;border-style:dashed}
+.pct{font-family:var(--display);font-size:22px;font-weight:500;color:var(--gold);line-height:1}
+/* week */
+.wkhead{display:flex;align-items:center;gap:8px}
+.wkstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.wkstrip button{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 0 6px;text-align:center}
+.wkstrip button b{display:block;font-family:var(--display);font-size:18px;font-weight:500}
+.wkstrip button span{font-size:11px;color:var(--muted)}
+.wkstrip button i{display:block;margin:4px auto 0;height:5px;width:5px;border-radius:50%;background:transparent}
+.wkstrip button.has i{background:var(--gold)}
+.wkstrip button.today{border-color:var(--gold)}
+.dayblock{margin-top:22px;scroll-margin-top:90px}
+.dayblock h3{font-family:var(--display);font-weight:500;font-size:18px;display:flex;justify-content:space-between;align-items:baseline}
+.dayblock.today h3{color:var(--gold)}
+.occ{display:flex;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin-top:8px;align-items:flex-start}
+.occ:active{background:var(--surface-2)}
+.occ .tm{font-weight:700;font-size:14px;min-width:46px;padding-top:2px}
+.occ .tm span{display:block;font-weight:500;font-size:11.5px;color:var(--faint)}
+.occ .who{font-weight:600;font-size:15px}
+.occ .what{font-size:13px;color:var(--muted);margin-top:2px}
+.occ .plan{font-size:13px;margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--violet-soft);color:#D6CBF7;white-space:pre-wrap}
+.ring{--p:0;width:44px;height:44px;border-radius:50%;flex:none;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--surface-2) 0);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700}
+.ring span{width:34px;height:34px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center}
+.slot{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.slot:first-child{border-top:0}
+/* class log */
+.cls{border-left:2px solid var(--line-strong);padding:2px 0 14px 14px;margin-left:4px;position:relative}
+.cls::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--sage)}
+.cls.miss::before{background:var(--coral)} .cls.move::before{background:var(--gold)}
+.cls h4{font-weight:600;font-size:14.5px}
+.cls p{font-size:14px;margin-top:4px;white-space:pre-wrap}
+.cls .lbl{font-size:11.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+
+/* curriculum editor */
+.cur-sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin-top:8px}
+.cur-sec .ci{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:14px}
+.cur-sec .ci:first-of-type{border-top:0}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(20,14,26,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:var(--safe-b)}
+.nav .in{display:flex;max-width:520px;width:100%}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;font-size:11.5px;font-weight:600;color:var(--faint)}
+.nav button.on{color:var(--gold)}
+.fab{position:fixed;right:max(18px,calc(50% - 372px));bottom:calc(80px + var(--safe-b));z-index:25;width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--on-gold);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(5,3,8,.62);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--line-strong);border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:620px;max-height:92vh;overflow:auto;padding:20px var(--pad) calc(22px + var(--safe-b));animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h2{font-size:22px}
+.sheet .actions{display:flex;gap:10px;margin-top:22px}
+.sheet .actions .btn{flex:1}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:22px;border-bottom:1px solid var(--line-strong)}}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.banner{display:flex;gap:10px;align-items:center;background:var(--gold-soft);border:1px solid rgba(207,168,90,.3);border-radius:var(--r-md);padding:10px 12px;font-size:13.5px}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.empty .display{font-size:24px;color:var(--text);margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap" id="top"></div></div>
+<main class="wrap" id="app"></main>
+<button class="fab hide" id="fab" aria-label="Nuevo estudiante" data-act="newStudent"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav class="nav"><div class="in">
+  <button data-go="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.2 2.5 3.5 5.2"/></svg>Estudiantes</button>
+  <button data-go="week"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M8 17h6"/></svg>Semana</button>
+  <button data-go="curriculum"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Ruta</button>
+  <button data-go="data"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>Datos</button>
+</div></nav>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileBackup" accept=".json,application/json" class="hide">
+<input type="file" id="fileJournal" accept=".qkesl,.json,application/json" class="hide">
+
+<script>
+"use strict";
+/* ============================================================
+   SEGUIMIENTO DE ESTUDIANTES · ProfGermandario
+   Todo se guarda en este navegador (localStorage).
+   Copia de seguridad: pestaña Datos → Descargar copia (.json).
+   ============================================================ */
+const KEY = "pg_seguimiento_v1";
+const BASE = "https://palekor.github.io/lecciones/";
+
+/* Las 17 misiones de Fluency OS (journal.html), en el mismo orden.
+   "j" = índice de la misión dentro del journal (para importar .qkesl). */
+const PHASES = [
+  {id:"foundation",  label:"Foundation",   es:"Fundamentos"},
+  {id:"structure",   label:"Structure",    es:"Estructura"},
+  {id:"automaticity",label:"Automaticity", es:"Automatismo"},
+  {id:"fluency",     label:"Fluency",      es:"Fluidez"},
+  {id:"extra",       label:"Extra",        es:"Antes de graduarse"}
+];
+const DEFAULT_SECTIONS = [
+  {t:"Personal Pronouns",         level:"A1", phase:"foundation",   file:"steps/step00a.html", desc:"Pronombres de 1.ª, 2.ª y 3.ª persona."},
+  {t:"Verbs — Regular & Irregular",level:"A1", phase:"foundation",  file:"steps/step00b.html", desc:"Verbos regulares e irregulares y su pasado."},
+  {t:"Complement Sentence",       level:"A1", phase:"foundation",   file:"steps/step01.html",  desc:"Sujeto + verbo + complemento."},
+  {t:"Chunk Logic",               level:"A2", phase:"foundation",   file:"steps/step02.html",  desc:"Hablar en bloques, no palabra por palabra."},
+  {t:"WH Questions",              level:"A2", phase:"foundation",   file:"steps/step03.html",  desc:"Who, what, where, when, why, how."},
+  {t:"The 44 Sounds",             level:"A2", phase:"structure",    file:"steps/step04.html",  desc:"Los 44 fonemas del inglés."},
+  {t:"Prepositions",              level:"A2", phase:"structure",    file:"steps/step05.html",  desc:"In, on, at: lugar y tiempo."},
+  {t:"Deictics",                  level:"B1", phase:"structure",    file:"steps/step06.html",  desc:"This, that, here, there, now, then."},
+  {t:"Vocabulary & Cognates",     level:"B1", phase:"structure",    file:"steps/step07.html",  desc:"Cognados español–inglés."},
+  {t:"Storytelling",              level:"B1", phase:"structure",    file:"",                   desc:"Inicio, giro y final."},
+  {t:"Business English",          level:"B1", phase:"automaticity", file:"",                   desc:"Mensajes profesionales cortos y claros."},
+  {t:"Presentations",             level:"B2", phase:"automaticity", file:"",                   desc:"Charla con estructura y presencia."},
+  {t:"Negotiation",               level:"B2", phase:"automaticity", file:"",                   desc:"Posición firme y cortés."},
+  {t:"Cultural Fluency",          level:"B2", phase:"automaticity", file:"",                   desc:"Expresiones según el contexto."},
+  {t:"Advanced Conversation",     level:"B2", phase:"fluency",      file:"",                   desc:"Debatir, discrepar y persuadir."},
+  {t:"Executive Presence",        level:"C1", phase:"fluency",      file:"",                   desc:"Ritmo, pausas y autoridad."},
+  {t:"Mastery & Integration",     level:"C1", phase:"fluency",      file:"",                   desc:"Todo junto en una charla sin guion."}
+].map((s,i)=>Object.assign({id:"m"+(i+1), j:i, items:[], custom:false}, s));
+
+/* Nivel de entrada: dónde empieza la ruta de cada estudiante.
+   Las misiones anteriores quedan "exentas" (no cuentan como pendientes ni en el %). */
+const ENTRY = [
+  {k:"A1",  label:"A1 · desde cero",           m:0},
+  {k:"A2-", label:"A2− · básico",               m:3},
+  {k:"A2+", label:"A2+ · se defiende",          m:5},
+  {k:"B1-", label:"B1− · intermedio bajo",      m:7},
+  {k:"B1+", label:"B1+ · intermedio",           m:9},
+  {k:"B2",  label:"B2 · intermedio alto",       m:11},
+  {k:"C1",  label:"C1 · avanzado",              m:15}
+];
+const DOW = ["","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const DOW3 = ["","Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+const STATUS = {activo:"Activo", pausado:"Pausado", terminado:"Terminado"};
+const ATT = {asistio:"Asistió", falto:"Faltó", reprogramo:"Reprogramó"};
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const pad2 = n => String(n).padStart(2,"0");
+const dayKey = (d=new Date()) => d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+const parseDay = k => { if(!k) return null; const [y,m,d] = String(k).slice(0,10).split("-").map(Number); return new Date(y,m-1,d); };
+const daysSince = k => { const d = parseDay(k); if(!d) return null; const t = parseDay(dayKey()); return Math.round((t-d)/864e5); };
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fmtDay = k => { const d = parseDay(k); if(!d) return "—"; const y = d.getFullYear()!==new Date().getFullYear() ? " "+d.getFullYear() : ""; return d.getDate()+" "+MES[d.getMonth()]+y; };
+const agoTxt = n => n==null ? "sin registro" : n<=0 ? "hoy" : n===1 ? "ayer" : n<7 ? "hace "+n+" días" : n<14 ? "hace 1 semana" : n<60 ? "hace "+Math.floor(n/7)+" semanas" : "hace "+Math.floor(n/30)+" meses";
+const initials = n => (n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
+
+/* ---------- datos ---------- */
+function seed(){ return {version:1, created:new Date().toISOString(), lastBackup:null, curriculum:JSON.parse(JSON.stringify(DEFAULT_SECTIONS)), students:[]}; }
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(!raw) return null; return normalize(JSON.parse(raw)); }catch(e){ return null; }
+}
+function normalize(d){
+  if(!d || typeof d!=="object") throw new Error("bad");
+  const out = seed();
+  out.created = d.created || out.created; out.lastBackup = d.lastBackup || null;
+  if(Array.isArray(d.curriculum) && d.curriculum.length) out.curriculum = d.curriculum.map(s=>({id:String(s.id||uid()), t:String(s.t||"Sin título"), level:s.level||"", phase:s.phase||"extra", file:s.file||"", desc:s.desc||"", j:(typeof s.j==="number"?s.j:null), custom:!!s.custom, items:Array.isArray(s.items)?s.items.map(it=>({id:String(it.id||uid()), text:String(it.text||"")})):[]}));
+  out.students = Array.isArray(d.students) ? d.students.map(s=>({
+    id:String(s.id||uid()), name:String(s.name||"Sin nombre"), phone:s.phone||"", level:s.level||"", program:s.program||"", start:s.start||dayKey(), goal:s.goal||"", notes:s.notes||"",
+    schedule:s.schedule||"", status:STATUS[s.status]?s.status:"activo",
+    entryId:s.entryId||"m1", entryK:s.entryK||"", route:(s.route&&typeof s.route==="object")?s.route:{},
+    slots:Array.isArray(s.slots)?s.slots.filter(x=>x&&x.dow&&x.time).map(x=>({dow:+x.dow, time:String(x.time), dur:+x.dur||60})):[],
+    plans:(s.plans&&typeof s.plans==="object")?s.plans:{}, progress:(s.progress&&typeof s.progress==="object")?s.progress:{}, classes:Array.isArray(s.classes)?s.classes:[], journal:s.journal||null, created:s.created||new Date().toISOString()
+  })) : [];
+  return out;
+}
+let db = load() || seed();
+let storageOK = true;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); storageOK = true; }catch(e){ storageOK = false; toast("No se pudo guardar en este navegador. Descarga una copia en Datos."); } }
+
+/* ---------- lógica de progreso ---------- */
+const secs = () => db.curriculum;
+const phaseRank = id => { const k = PHASES.findIndex(p=>p.id===id); return k<0?PHASES.length:k; };
+function sortCur(){ db.curriculum = db.curriculum.map((s,i)=>({s,i})).sort((a,b)=>phaseRank(a.s.phase)-phaseRank(b.s.phase)||a.i-b.i).map(x=>x.s); }
+function lastIndexOfPhase(ph){ let k=-1; db.curriculum.forEach((s,i)=>{ if(s.phase===ph) k=i; }); if(k<0){ k = db.curriculum.filter(s=>phaseRank(s.phase)<phaseRank(ph)).length-1; } return k; }
+function firstIndexOfPhase(ph){ const k = db.curriculum.findIndex(s=>s.phase===ph); return k<0 ? db.curriculum.filter(s=>phaseRank(s.phase)<phaseRank(ph)).length : k; }
+const allIds = sec => [sec.id, ...sec.items.map(i=>i.id)];
+const has = (st,id) => !!st.progress[id];
+function entryIndex(st){ const k = secs().findIndex(s=>s.id===st.entryId); return k<0?0:k; }
+function inRoute(st, i){ const s = secs()[i], o = (st.route||{})[s.id]; if(o==="in") return true; if(o==="out") return false; return i >= entryIndex(st); }
+function entryLabel(st){ const e = ENTRY.find(x=>x.k===st.entryK); const i = entryIndex(st); return e ? e.label.split(" · ")[0] : (i===0 ? "A1" : "Desde misión "+(i+1)); }
+function analyze(st){
+  const S = secs();
+  const R = S.map((s,i)=>i).filter(i=>inRoute(st,i));           // su ruta
+  const doneIdx = R.filter(i=>has(st,S[i].id));
+  const furthest = doneIdx.length ? Math.max(...doneIdx) : -1;
+  let cur = R.find(i=>!has(st,S[i].id)); if(cur===undefined) cur = S.length;
+  const gaps = [];
+  R.forEach(i=>{
+    const s = S[i]; if(i>furthest) return;
+    if(!has(st,s.id) && i!==cur) gaps.push({sec:s, i, id:s.id, text:"Misión sin cerrar", main:true});
+    if(i!==cur) s.items.forEach(it=>{ if(!has(st,it.id)) gaps.push({sec:s, i, id:it.id, text:it.text}); });
+  });
+  const pendingNow = cur<S.length ? S[cur].items.filter(it=>!has(st,it.id)) : [];
+  const totalItems = R.reduce((n,i)=>n+1+S[i].items.length,0);
+  const doneItems = R.reduce((n,i)=>n+allIds(S[i]).filter(id=>has(st,id)).length,0);
+  const pct = totalItems ? Math.round(doneItems/totalItems*100) : 0;
+  const attended = st.classes.filter(c=>c.att==="asistio").sort((a,b)=>b.date.localeCompare(a.date));
+  const lastClass = attended[0] || null;
+  const progDates = Object.values(st.progress).map(p=>p&&p.d).filter(Boolean).sort();
+  const lastSeen = lastClass ? lastClass.date : (progDates.length ? progDates[progDates.length-1] : st.start);
+  const days = daysSince(lastSeen);
+  const missesInRow = (()=>{ let n=0; for(const c of [...st.classes].sort((a,b)=>b.date.localeCompare(a.date))){ if(c.att==="asistio") break; if(c.att==="falto") n++; } return n; })();
+  return {R, cur, furthest, gaps, pendingNow, doneMissions:doneIdx.length, total:R.length, doneItems, totalItems, pct, lastClass, lastSeen, days, missesInRow};
+}
+function absence(st,a){
+  if(st.status!=="activo") return {cls:"", label:STATUS[st.status]};
+  const d = a.days;
+  if(d==null) return {cls:"", label:"Sin clases"};
+  if(d<=7) return {cls:"ok", label:"Al día"};
+  if(d<=14) return {cls:"warn", label:d+" días sin clase"};
+  return {cls:"bad", label:d+" días sin clase"};
+}
+const secLabel = i => { const S = secs(); return i>=S.length ? "Ruta completa" : "Misión "+(i+1)+" · "+S[i].t; };
+const phaseOf = id => PHASES.find(p=>p.id===id) || PHASES[PHASES.length-1];
+
+/* ---------- estado de la interfaz ---------- */
+let ui = {view:"home", sid:null, tab:"resumen", q:"", filter:"activo", sort:"ausencia", open:{}};
+try{ const u = JSON.parse(localStorage.getItem(KEY+"_ui")||"{}"); if(u.filter) ui.filter=u.filter; if(u.sort) ui.sort=u.sort; }catch(e){}
+const saveUI = () => { try{ localStorage.setItem(KEY+"_ui", JSON.stringify({filter:ui.filter, sort:ui.sort})); }catch(e){} };
+const student = () => db.students.find(s=>s.id===ui.sid);
+
+function go(view, extra){
+  Object.assign(ui, {view}, extra||{});
+  const h = view==="student" ? "#s/"+ui.sid : "#"+view;
+  if(location.hash!==h) history.replaceState(null,"",h);
+  render(); window.scrollTo(0,0);
+}
+function fromHash(){
+  const h = location.hash.slice(1);
+  if(h.startsWith("s/") && db.students.some(s=>s.id===h.slice(2))){ ui.view="student"; ui.sid=h.slice(2); }
+  else if(["home","week","curriculum","data"].includes(h)) ui.view=h;
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on", b.dataset.go===ui.view || (ui.view==="student"&&b.dataset.go==="home")));
+  $("#fab").classList.toggle("hide", ui.view!=="home");
+  const v = ui.view;
+  if(v==="student" && student()) return renderStudent();
+  if(v==="week") return renderWeek();
+  if(v==="curriculum") return renderCurriculum();
+  if(v==="data") return renderData();
+  ui.view="home"; renderHome();
+}
+function brandTop(sub){
+  return `<div class="brand"><img src="${BASE}profgermandario-logo-clean.png" alt="" onerror="this.style.display='none'"><div><b>Seguimiento</b><span>${esc(sub||"ProfGermandario · Fluency OS")}</span></div></div>`;
+}
+
+function renderHome(){
+  $("#top").innerHTML = brandTop();
+  const all = db.students;
+  const act = all.filter(s=>s.status==="activo");
+  const an = new Map(all.map(s=>[s.id, analyze(s)]));
+  const away = act.filter(s=>{const d=an.get(s.id).days; return d!=null && d>7 && d<=14;}).length;
+  const lost = act.filter(s=>{const d=an.get(s.id).days; return d!=null && d>14;}).length;
+  const backupDays = db.lastBackup ? daysSince(db.lastBackup) : null;
+  let list = all.filter(s=> ui.filter==="todos" ? true : s.status===ui.filter);
+  const q = ui.q.trim().toLowerCase(); if(q) list = list.filter(s=>(s.name+" "+s.program+" "+s.level).toLowerCase().includes(q));
+  list.sort((a,b)=>{
+    if(ui.sort==="nombre") return a.name.localeCompare(b.name);
+    if(ui.sort==="progreso") return an.get(b.id).cur - an.get(a.id).cur;
+    return (an.get(b.id).days??-1) - (an.get(a.id).days??-1);
+  });
+  let h = "";
+  if(all.length && (backupDays==null || backupDays>=7)) h += `<div class="banner mt"><span class="grow">${db.lastBackup?"Tu última copia de seguridad fue "+agoTxt(backupDays)+".":"Aún no has descargado una copia de seguridad."} Los datos viven solo en este navegador.</span><button class="btn sm gold" data-act="exportData">Descargar</button></div>`;
+  h += `<div class="stats mt"><div class="stat ok"><b>${act.length}</b><span>Activos</span></div><div class="stat warn"><b>${away}</b><span>8–14 días sin venir</span></div><div class="stat bad"><b>${lost}</b><span>+14 días sin venir</span></div></div>`;
+  h += `<div class="search mt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="q" placeholder="Buscar estudiante…" value="${esc(ui.q)}" autocomplete="off"></div>`;
+  h += `<div class="row mt wrapf"><div class="seg grow">${["activo","pausado","terminado","todos"].map(f=>`<button class="${ui.filter===f?"on":""}" data-act="filter" data-v="${f}">${f==="todos"?"Todos":STATUS[f]+"s"}</button>`).join("")}</div></div>`;
+  h += `<div class="row mt between"><span class="small muted">${list.length} estudiante${list.length===1?"":"s"}</span><label class="row small muted">Ordenar <select class="input" id="sort" style="width:auto;padding:6px 10px;font-size:13px"><option value="ausencia"${ui.sort==="ausencia"?" selected":""}>Más tiempo sin clase</option><option value="progreso"${ui.sort==="progreso"?" selected":""}>Más avanzado</option><option value="nombre"${ui.sort==="nombre"?" selected":""}>Nombre</option></select></label></div>`;
+  if(!all.length){
+    h += `<div class="empty mt2"><p class="display">Tu primer estudiante</p><p>Agrégalo, marca hasta dónde llegó en las 17 misiones y registra cada clase. Cuando vuelva después de semanas, aquí verás dónde quedó y qué le falta.</p><button class="btn gold mt2" data-act="newStudent">Agregar estudiante</button></div>`;
+  } else if(!list.length){
+    h += `<div class="empty"><p>No hay estudiantes en este filtro.</p></div>`;
+  } else {
+    h += `<div class="slist mt">` + list.map(s=>{
+      const a = an.get(s.id), ab = absence(s,a), S = secs();
+      const ticks = S.map((x,i)=>`<i class="${!inRoute(s,i)?"x":has(s,x.id)?"d":i===a.cur?"n":i<a.furthest?"g":""}"></i>`).join("");
+      return `<button class="scard" data-act="open" data-id="${s.id}">
+        <div class="row"><div class="ring" style="--p:${a.pct}"><span>${a.pct}%</span></div><div class="grow">
+          <div class="row between"><span class="name">${esc(s.name)}</span><span class="chip ${ab.cls}">${esc(ab.label)}</span></div>
+          <p class="where">Va en <b>${esc(secLabel(a.cur))}</b></p>
+        </div></div>
+        <div class="ticks" style="--n:${S.length}">${ticks}</div>
+        <div class="row between mt" style="margin-top:8px"><span class="tiny muted">${a.doneMissions}/${a.total} de su ruta · entró ${esc(entryLabel(s))}${s.program?" · "+esc(s.program):""}</span><span class="tiny ${a.gaps.length?"":"faint"}" style="${a.gaps.length?"color:var(--coral)":""}">${a.gaps.length?a.gaps.length+" pendiente"+(a.gaps.length===1?"":"s")+" atrás":"Sin huecos"}</span></div>
+        <p class="tiny faint" style="margin-top:2px">Última clase: ${a.lastClass?fmtDay(a.lastClass.date)+" ("+agoTxt(daysSince(a.lastClass.date))+")":"sin registro"}</p>
+      </button>`;
+    }).join("") + `</div>`;
+  }
+  $("#app").innerHTML = h;
+  const qi = $("#q"); qi.oninput = e => { ui.q = e.target.value; const pos = e.target.selectionStart; renderHome(); const n=$("#q"); n.focus(); n.setSelectionRange(pos,pos); };
+  $("#sort").onchange = e => { ui.sort = e.target.value; saveUI(); renderHome(); };
+}
+
+function renderStudent(){
+  const st = student(), a = analyze(st), ab = absence(st,a), S = secs();
+  $("#top").innerHTML = `<div class="row between"><button class="back" data-go="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>Estudiantes</button><button class="btn sm gold" data-act="logClass">+ Clase</button></div>`;
+  let h = `<div class="row mt"><div class="ring" style="--p:${a.pct};width:56px;height:56px;font-size:13px"><span style="width:45px;height:45px">${a.pct}%</span></div><div class="grow"><h1 class="display hero-name">${esc(st.name)}</h1>
+    <div class="row wrapf" style="gap:6px;margin-top:4px"><span class="chip ${ab.cls}">${esc(ab.label)}</span><span class="chip vi">Entró ${esc(entryLabel(st))}</span>${st.level?`<span class="chip">Hoy ${esc(st.level)}</span>`:""}${st.program?`<span class="chip">${esc(st.program)}</span>`:""}</div></div></div>`;
+  h += `<div class="tabs">${[["resumen","Dónde va"],["ruta","Checklist"],["clases","Clases ("+st.classes.length+")"],["ficha","Ficha"]].map(([k,l])=>`<button class="${ui.tab===k?"on":""}" data-act="tab" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if(ui.tab==="ruta") h += tabRuta(st,a);
+  else if(ui.tab==="clases") h += tabClases(st,a);
+  else if(ui.tab==="ficha") h += tabFicha(st,a);
+  else h += tabResumen(st,a);
+  $("#app").innerHTML = h;
+}
+
+function tabResumen(st,a){
+  const S = secs();
+  const cur = a.cur<S.length ? S[a.cur] : null;
+  let h = `<div class="now-card mt2"><p class="kicker">Retomar aquí</p>
+    <h2 class="display">${cur?esc("Misión "+(a.cur+1)+" · "+cur.t):"Completó la ruta"}</h2>
+    ${cur?`<p class="small muted" style="margin-top:4px">${esc(cur.level?cur.level+" · ":"")}${esc(phaseOf(cur.phase).label)} · ${esc(cur.desc)}</p>`:""}
+    <div class="bar"><i style="width:${a.pct}%"></i></div>
+    <p class="tiny muted" style="margin-top:6px"><b style="color:var(--gold)">${a.pct}%</b> de su ruta · ${a.doneMissions}/${a.total} misiones · ${a.doneItems}/${a.totalItems} puntos${a.R.length<S.length?` · ${S.length-a.R.length} exentas por nivel`:""}</p>
+    ${cur&&cur.file?`<a class="link" href="${esc(BASE+cur.file)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px">Abrir masterclass ↗</a>`:""}
+    ${a.pendingNow.length?`<div class="well mt"><p class="kicker" style="color:var(--muted)">Pendiente en esta misión</p>${a.pendingNow.map(it=>`<div class="item"><button class="cb sm" data-act="toggle" data-id="${it.id}" aria-label="Marcar">${CHECK}</button><p>${esc(it.text)}</p></div>`).join("")}</div>`:""}
+    ${cur?`<button class="btn block mt" data-act="toggle" data-id="${cur.id}">${CHECK} Marcar misión ${a.cur+1} como completada</button>`:""}
+  </div>`;
+  const nx = nextSlot(st);
+  if(nx) h += `<p class="small muted mt">Próxima clase: <b style="color:var(--text)">${DOW[nx.dow]} ${fmtDay(nx.date)}, ${esc(nx.time)}</b>${st.plans[nx.date+"|"+nx.time]?` · plan: ${esc(st.plans[nx.date+"|"+nx.time])}`:""}</p>`;
+  // última clase
+  const lc = a.lastClass;
+  h += `<div class="card mt"><div class="row between"><p class="kicker">Última clase</p><span class="tiny muted">${lc?fmtDay(lc.date)+" · "+agoTxt(daysSince(lc.date)):""}</span></div>`;
+  if(lc){
+    h += `${lc.sec?`<p class="small muted" style="margin-top:6px">${esc(secTitleById(lc.sec))}</p>`:""}
+      ${lc.covered?`<p class="mt" style="white-space:pre-wrap"><span class="tiny faint">VIMOS · </span>${esc(lc.covered)}</p>`:""}
+      ${lc.homework?`<p class="mt" style="white-space:pre-wrap"><span class="tiny faint">TAREA · </span>${esc(lc.homework)}</p>`:""}
+      ${lc.note?`<p class="mt" style="white-space:pre-wrap"><span class="tiny faint">NOTA · </span>${esc(lc.note)}</p>`:""}`;
+  } else h += `<p class="muted mt small">Aún no hay clases registradas. Usa “+ Clase” al terminar cada sesión.</p>`;
+  if(a.missesInRow) h += `<p class="small mt" style="color:var(--coral)">${a.missesInRow} falta${a.missesInRow===1?"":"s"} seguida${a.missesInRow===1?"":"s"} desde entonces.</p>`;
+  h += `</div>`;
+  // huecos
+  h += `<div class="card mt"><div class="row between"><p class="kicker" style="color:${a.gaps.length?"var(--coral)":"var(--sage)"}">Le falta de lo ya visto</p><span class="chip ${a.gaps.length?"bad":"ok"}">${a.gaps.length}</span></div>`;
+  if(a.gaps.length){
+    h += `<div class="mt">` + a.gaps.map(g=>`<div class="gap"><button class="cb sm" data-act="toggle" data-id="${g.id}" aria-label="Marcar">${CHECK}</button><div class="grow"><p style="font-size:14px">${esc(g.main?"Misión "+(g.i+1)+" · "+g.sec.t:g.text)}</p><p class="tiny faint">${g.main?"Saltó esta misión: no está cerrada":"Misión "+(g.i+1)+" · "+esc(g.sec.t)}</p></div></div>`).join("") + `</div>`;
+  } else h += `<p class="small muted mt">Nada atrás sin cerrar. ${S.some(s=>s.items.length)?"":"Agrega puntos a cada misión en <b>Ruta</b> para un control más fino."}</p>`;
+  h += `</div>`;
+  if(st.notes) h += `<div class="card mt"><p class="kicker">Notas generales</p><p class="mt" style="white-space:pre-wrap">${esc(st.notes)}</p></div>`;
+  if(st.journal) h += `<div class="card tight mt"><p class="kicker" style="color:var(--violet)">Fluency OS (journal)</p><p class="small mt">Importado ${fmtDay(st.journal.importedAt)} · ${st.journal.missions} misiones en su app${st.journal.lastActive?` · activo en la app ${agoTxt(daysSince(st.journal.lastActive))}`:""}${st.journal.hours?` · ${Number(st.journal.hours).toFixed(1)} h de práctica`:""}</p></div>`;
+  h += `<div class="row wrapf mt2" style="gap:8px"><button class="btn" data-act="copySummary">Copiar resumen</button><button class="btn" data-act="whatsapp">WhatsApp</button><button class="btn ghost" data-act="importJournal">Importar .qkesl</button></div>`;
+  return h;
+}
+function entryOptions(SEL){ return `<option value="">— Elegir —</option>${ENTRY.map(e=>`<option value="${e.k}"${SEL===e.k?" selected":""}>${e.label} → empieza en misión ${e.m+1}</option>`).join("")}<option value="custom"${SEL==="custom"?" selected":""}>Otra misión…</option>`; }
+function setEntry(st, k, mid){
+  if(k && k!=="custom"){ const e = ENTRY.find(x=>x.k===k); st.entryK = k; st.entryId = (secs().find(s=>s.j===e.m)||secs()[Math.min(e.m,secs().length-1)]).id; }
+  else if(mid){ st.entryId = mid; st.entryK = ""; }
+  st.route = {}; save();
+}
+/* ---------- semana ---------- */
+function mondayOf(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; }
+function addDays(k, n){ const d = parseDay(k); d.setDate(d.getDate()+n); return dayKey(d); }
+function weekOccurrences(monKey){
+  const out = [];
+  for(let k=0;k<7;k++){
+    const date = addDays(monKey,k), dow = k+1;
+    db.students.forEach(st=>{
+      const logged = st.classes.filter(c=>c.date===date);
+      if(st.status==="activo") st.slots.filter(sl=>sl.dow===dow && date>=st.start).forEach(sl=>{
+        const c = logged.find(c=>c.time===sl.time) || logged.find(c=>!c.time && !c._used);
+        if(c) c._used = true;
+        out.push({st, date, time:sl.time, dur:sl.dur, cls:c||null, planned:true});
+      });
+      logged.filter(c=>!c._used).forEach(c=>out.push({st, date, time:c.time||"", dur:null, cls:c, planned:false}));
+      logged.forEach(c=>delete c._used);
+    });
+  }
+  return out.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"99").localeCompare(b.time||"99"));
+}
+function nextSlot(st){
+  if(!st.slots.length || st.status!=="activo") return null;
+  const today = dayKey(), now = new Date(), hm = pad2(now.getHours())+":"+pad2(now.getMinutes());
+  for(let k=0;k<14;k++){
+    const date = addDays(today,k), dow = ((parseDay(date).getDay()+6)%7)+1;
+    const sl = st.slots.filter(x=>x.dow===dow && (k>0 || x.time>=hm)).sort((a,b)=>a.time.localeCompare(b.time))[0];
+    if(sl && !st.classes.some(c=>c.date===date && (!c.time || c.time===sl.time))) return Object.assign({date}, sl);
+  }
+  return null;
+}
+function occState(o){
+  if(o.cls) return o.cls.att==="asistio"?{cls:"ok",label:"Asistió"}:o.cls.att==="falto"?{cls:"bad",label:"Faltó"}:{cls:"warn",label:"Reprogramó"};
+  const t = dayKey(); if(o.date<t) return {cls:"bad",label:"Sin registrar"}; if(o.date===t) return {cls:"warn",label:"Hoy"}; return {cls:"",label:"Programada"};
+}
+function renderWeek(){
+  if(!ui.week) ui.week = dayKey(mondayOf(new Date()));
+  const mon = ui.week, sun = addDays(mon,6), today = dayKey();
+  $("#top").innerHTML = brandTop("Semana · clases programadas");
+  const occ = weekOccurrences(mon);
+  const done = occ.filter(o=>o.cls&&o.cls.att==="asistio").length, miss = occ.filter(o=>o.cls&&o.cls.att==="falto").length, unl = occ.filter(o=>!o.cls&&o.date<today).length;
+  const pd = parseDay(mon), ps = parseDay(sun);
+  const range = pd.getMonth()===ps.getMonth() ? `${pd.getDate()}–${ps.getDate()} ${MES[ps.getMonth()]}` : `${fmtDay(mon)} – ${fmtDay(sun)}`;
+  let h = `<div class="wkhead mt"><button class="icon-btn" data-act="wk" data-d="-7" aria-label="Semana anterior">‹</button><h1 class="display grow" style="font-size:24px;text-align:center">${range}</h1><button class="icon-btn" data-act="wk" data-d="7" aria-label="Semana siguiente">›</button></div>
+  ${mon!==dayKey(mondayOf(new Date()))?`<div style="text-align:center"><button class="link" data-act="wk" data-d="0">Volver a esta semana</button></div>`:""}
+  <div class="wkstrip">${[0,1,2,3,4,5,6].map(k=>{const d=addDays(mon,k), n=occ.filter(o=>o.date===d).length; return `<button class="${n?"has":""} ${d===today?"today":""}" data-act="jumpDay" data-d="${d}"><span>${DOW3[k+1]}</span><b>${parseDay(d).getDate()}</b><span>${n||"·"}</span></button>`;}).join("")}</div>
+  <div class="stats mt"><div class="stat"><b>${occ.length}</b><span>Clases</span></div><div class="stat ok"><b>${done}</b><span>Asistieron</span></div><div class="stat ${miss+unl?"bad":""}"><b>${miss}${unl?`<span style="font-size:14px;color:var(--gold)"> +${unl}</span>`:""}</b><span>Faltas${unl?" · sin registrar":""}</span></div></div>`;
+  if(!db.students.some(s=>s.slots.length)) h += `<div class="empty"><p class="display">Arma tu semana</p><p>Abre cada estudiante → Ficha → Horario semanal y agrega sus días y hora. Aquí verás quién tiene clase, qué toca y su % de avance.</p></div>`;
+  for(let k=0;k<7;k++){
+    const d = addDays(mon,k), list = occ.filter(o=>o.date===d);
+    if(!list.length) continue;
+    h += `<div class="dayblock ${d===today?"today":""}" id="d-${d}"><h3>${DOW[k+1]} ${parseDay(d).getDate()}<span class="tiny muted" style="font-family:var(--body)">${list.length} clase${list.length===1?"":"s"}</span></h3>`;
+    list.forEach(o=>{
+      const st = o.st, a = analyze(st), S = secs(), stt = occState(o), plan = st.plans[o.date+"|"+o.time];
+      const what = o.cls && o.cls.sec ? secTitleById(o.cls.sec) : secLabel(a.cur);
+      h += `<button class="occ" data-act="occ" data-id="${st.id}" data-date="${o.date}" data-time="${esc(o.time)}">
+        <div class="tm">${esc(o.time||"—")}${o.dur?`<span>${o.dur} min</span>`:""}</div>
+        <div class="grow"><div class="row between"><span class="who">${esc(st.name)}</span><span class="chip ${stt.cls}">${stt.label}</span></div>
+          <p class="what">${o.cls&&o.cls.covered?esc(o.cls.covered):esc(what)}</p>
+          ${plan&&!o.cls?`<p class="plan">Plan: ${esc(plan)}</p>`:""}
+          ${!o.planned?`<p class="tiny faint" style="margin-top:4px">Clase fuera del horario</p>`:""}
+        </div>
+        <div class="ring" style="--p:${a.pct}"><span>${a.pct}%</span></div>
+      </button>`;
+    });
+    h += `</div>`;
+  }
+  $("#app").innerHTML = h;
+}
+function occSheet(st, date, time){
+  ui.sid = st.id;
+  const a = analyze(st), key = date+"|"+time, plan = st.plans[key]||"", c = st.classes.find(x=>x.date===date && (x.time===time || !x.time));
+  const dow = ((parseDay(date).getDay()+6)%7)+1;
+  openSheet(`<p class="kicker">${DOW[dow]} ${fmtDay(date)}${time?" · "+esc(time):""}</p><h2 class="display" style="margin-top:6px">${esc(st.name)}</h2>
+    <div class="row mt"><div class="ring" style="--p:${a.pct}"><span>${a.pct}%</span></div><div class="grow"><p class="small">Va en <b>${esc(secLabel(a.cur))}</b></p><p class="tiny muted">${a.gaps.length?a.gaps.length+" pendientes de lo ya visto":"Sin huecos"} · última clase ${a.lastClass?agoTxt(daysSince(a.lastClass.date)):"sin registro"}</p></div></div>
+    ${c?`<div class="well mt"><p class="tiny muted">${ATT[c.att]}${c.sec?" · "+esc(secTitleById(c.sec)):""}</p>${c.covered?`<p class="small" style="margin-top:4px;white-space:pre-wrap">${esc(c.covered)}</p>`:""}</div>`:`
+    <label class="field"><span>Plan para esta clase (boceto)</span><textarea class="input" id="o_plan" placeholder="Ej.: repasar ${a.gaps[0]?esc(a.gaps[0].main?a.gaps[0].sec.t:a.gaps[0].text):"tarea"} y avanzar en ${a.cur<secs().length?esc(secs()[a.cur].t):"conversación"}">${esc(plan)}</textarea></label>
+    <button class="btn block mt" data-act="savePlan" data-date="${date}" data-time="${esc(time)}">Guardar plan</button>`}
+    <div class="actions">${c?`<button class="btn" data-act="editClassFromOcc" data-cid="${c.id}">Editar clase</button>`:`<button class="btn" data-act="quickMiss" data-date="${date}" data-time="${esc(time)}">Faltó</button><button class="btn gold" data-act="logFromOcc" data-date="${date}" data-time="${esc(time)}">Registrar clase</button>`}</div>
+    <button class="btn ghost block" style="margin-top:10px" data-act="open" data-id="${st.id}">Ver estudiante</button>`);
+}
+function secTitleById(id){ const S=secs(); const i=S.findIndex(s=>s.id===id); return i<0?"":"Misión "+(i+1)+" · "+S[i].t; }
+
+function tabRuta(st,a){
+  const S = secs();
+  let h = `<p class="small muted mt">Su ruta empieza en <b style="color:var(--text)">${esc(entryLabel(st))}</b> (cámbialo en Ficha). Las misiones punteadas están exentas: abre una para incluirla si necesita repaso. Los puntos que agregues se suman a la ruta de <b>todos</b>.</p>`;
+  PHASES.forEach(p=>{
+    const idx = S.map((s,i)=>i).filter(i=>S[i].phase===p.id);
+    if(!idx.length) return;
+    const inR = idx.filter(i=>inRoute(st,i)), dn = inR.filter(i=>has(st,S[i].id)).length;
+    h += `<div class="phase"><div class="phase-head"><h3>${esc(p.label)} <span class="small muted" style="font-family:var(--body)">· ${esc(p.es)}</span></h3><span class="count">${inR.length?dn+"/"+inR.length:"exenta"}</span></div>`;
+    idx.forEach(i=>{
+      const s = S[i], done = has(st,s.id), open = !!ui.open[s.id], out = !inRoute(st,i);
+      const itDone = s.items.filter(it=>has(st,it.id)).length;
+      const isGap = !done && i<a.furthest;
+      h += `<div class="mission ${i===a.cur?"is-now":""} ${out?"out":""}">
+        <div class="mhead"><span class="mnum">${i+1}</span>
+          <button class="mt-title" data-act="expand" data-id="${s.id}"><b>${esc(s.t)}</b><span>${esc(s.level||"")}${s.level?" · ":""}${out?"Exenta por nivel":done?"Completada "+fmtDay(st.progress[s.id].d):i===a.cur?"<span style='color:var(--gold)'>Va aquí</span>":isGap?"<span style='color:var(--coral)'>Saltada</span>":"Pendiente"}${s.items.length?` · ${itDone}/${s.items.length} puntos`:""}</span></button>
+          <button data-act="expand" data-id="${s.id}" aria-label="Abrir">${CHEV.replace('class="chev"','class="chev'+(open?' open':'')+'"')}</button>
+          <button class="cb ${done?"on":""}" data-act="toggle" data-id="${s.id}" aria-label="Marcar misión">${CHECK}</button>
+        </div>`;
+      if(open){
+        h += `<div class="mbody">${s.desc?`<p class="small muted" style="padding:6px 0">${esc(s.desc)}</p>`:""}
+          ${s.items.map(it=>{const d=has(st,it.id);return `<div class="item"><button class="cb sm ${d?"on":""}" data-act="toggle" data-id="${it.id}">${CHECK}</button><p class="${d?"done":""}">${esc(it.text)}${d?` <span class="tiny faint">· ${fmtDay(st.progress[it.id].d)}</span>`:""}</p></div>`;}).join("")}
+          ${!s.items.length?`<p class="tiny faint" style="padding:6px 0">Sin puntos todavía.</p>`:""}
+          <div class="row wrapf" style="gap:14px;margin-top:6px"><button class="link" data-act="addItem" data-sec="${s.id}">+ Agregar punto</button>${out?`<button class="link" data-act="routeIn" data-id="${s.id}">Incluir en su ruta (repaso)</button>`:`<button class="link" data-act="markUpTo" data-i="${i}" style="color:var(--muted)">Marcar todo hasta aquí</button><button class="link" data-act="routeOut" data-id="${s.id}" style="color:var(--muted)">Quitar de su ruta</button>`}${s.file?`<a class="link" href="${esc(BASE+s.file)}" target="_blank" rel="noopener" style="color:var(--muted)">Masterclass ↗</a>`:""}</div>
+        </div>`;
+      }
+      h += `</div>`;
+    });
+    h += `</div>`;
+  });
+  return h;
+}
+
+function tabClases(st,a){
+  const list = [...st.classes].sort((x,y)=>y.date.localeCompare(x.date) || (y.created||"").localeCompare(x.created||""));
+  const att = st.classes.filter(c=>c.att==="asistio").length, miss = st.classes.filter(c=>c.att==="falto").length;
+  let h = `<div class="stats mt2"><div class="stat ok"><b>${att}</b><span>Asistió</span></div><div class="stat bad"><b>${miss}</b><span>Faltó</span></div><div class="stat"><b>${a.days==null?"—":a.days}</b><span>Días sin clase</span></div></div>`;
+  h += `<button class="btn gold block mt" data-act="logClass">+ Registrar clase</button>`;
+  if(!list.length) return h + `<div class="empty"><p>Sin clases registradas.</p></div>`;
+  h += `<div class="mt2">` + list.map(c=>`<div class="cls ${c.att==="falto"?"miss":c.att==="reprogramo"?"move":""}">
+    <div class="row between"><h4>${fmtDay(c.date)} <span class="tiny muted" style="font-weight:500">· ${ATT[c.att]||""}</span></h4><button class="link" style="color:var(--muted)" data-act="editClass" data-id="${c.id}">Editar</button></div>
+    ${c.sec?`<p class="tiny muted">${esc(secTitleById(c.sec))}</p>`:""}
+    ${c.covered?`<p><span class="lbl">Vimos </span>${esc(c.covered)}</p>`:""}
+    ${c.homework?`<p><span class="lbl">Tarea </span>${esc(c.homework)}</p>`:""}
+    ${c.note?`<p><span class="lbl">Nota </span>${esc(c.note)}</p>`:""}
+  </div>`).join("") + `</div>`;
+  return h;
+}
+
+function tabFicha(st){
+  return `<div class="card mt2">
+    <label class="field" style="margin-top:0"><span>Nombre</span><input class="input" data-f="name" value="${esc(st.name)}"></label>
+    <div class="grid2"><label class="field"><span>WhatsApp</span><input class="input" data-f="phone" inputmode="tel" placeholder="+57…" value="${esc(st.phone)}"></label>
+    <label class="field"><span>Nivel actual</span><input class="input" data-f="level" placeholder="A2+, B1−…" value="${esc(st.level)}"></label></div>
+    <div class="grid2"><label class="field"><span>Programa</span><input class="input" data-f="program" placeholder="Essential, Mastery…" value="${esc(st.program)}"></label>
+    <label class="field"><span>Inicio</span><input class="input" type="date" data-f="start" value="${esc(st.start)}"></label></div>
+  </div>
+  <div class="card mt"><p class="kicker">Punto de entrada</p><p class="small muted mt">Las misiones antes de este punto no cuentan como pendientes ni en su %. Puedes incluir alguna para repaso desde el Checklist.</p>
+    <label class="field"><span>Nivel de entrada</span><select class="input" id="e_lvl" data-act2="entry">${entryOptions(st.entryK || (entryIndex(st)===0?"A1":"custom"))}</select></label>
+    <label class="field"><span>Su ruta empieza en</span><select class="input" id="e_m" data-act2="entryM">${secs().map((x,i)=>`<option value="${x.id}"${x.id===st.entryId?" selected":""}>${i+1} · ${esc(x.t)} (${esc(x.level||"")})</option>`).join("")}</select></label>
+  </div>
+  <div class="card mt"><p class="kicker">Horario semanal</p>
+    <div class="mt">${st.slots.length?st.slots.slice().sort((x,y)=>x.dow-y.dow||x.time.localeCompare(y.time)).map(sl=>`<div class="slot"><span class="grow"><b>${DOW[sl.dow]}</b> · ${esc(sl.time)} · ${sl.dur} min</span><button class="link" style="color:var(--coral)" data-act="removeSlot" data-dow="${sl.dow}" data-time="${esc(sl.time)}">Quitar</button></div>`).join(""):`<p class="small muted">Sin horario. Agrega sus días de clase para verlo en Semana.</p>`}</div>
+    <div class="grid2 mt"><select class="input" id="sl_dow">${DOW.slice(1).map((d,k)=>`<option value="${k+1}">${d}</option>`).join("")}</select><input class="input" type="time" id="sl_time" value="19:00"></div>
+    <div class="grid2" style="margin-top:10px"><select class="input" id="sl_dur">${[30,45,60,90,120].map(m=>`<option value="${m}"${m===60?" selected":""}>${m} min</option>`).join("")}</select><button class="btn" data-act="addSlot">+ Agregar día</button></div>
+  </div>
+  <div class="card mt">
+    <label class="field"><span>Estado</span><select class="input" data-f="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${st.status===k?" selected":""}>${v}</option>`).join("")}</select></label>
+    <label class="field"><span>Meta del estudiante</span><textarea class="input" data-f="goal">${esc(st.goal)}</textarea></label>
+    <label class="field"><span>Notas generales (fortalezas, errores típicos, contexto)</span><textarea class="input" data-f="notes" style="min-height:120px">${esc(st.notes)}</textarea></label>
+    <p class="tiny faint mt">Se guarda solo al escribir.</p>
+  </div>
+  <button class="btn danger block mt2" data-act="deleteStudent">Eliminar estudiante</button>`;
+}
+
+function renderCurriculum(){
+  $("#top").innerHTML = brandTop("Ruta · misiones y puntos");
+  const S = secs();
+  let h = `<p class="muted mt">Las 17 misiones de Fluency OS. Agrega los puntos que el estudiante debe dominar dentro de cada misión, o crea misiones nuevas. Todo cambio aplica a todos los estudiantes.</p>
+    <div class="row mt wrapf" style="gap:8px"><button class="btn gold" data-act="addSection">+ Nueva misión o bloque</button></div>`;
+  PHASES.forEach(p=>{
+    const idx = S.map((s,i)=>i).filter(i=>S[i].phase===p.id);
+    if(!idx.length) return;
+    h += `<div class="phase"><div class="phase-head"><h3>${esc(p.label)} <span class="small muted" style="font-family:var(--body)">· ${esc(p.es)}</span></h3></div>`;
+    idx.forEach(i=>{
+      const s = S[i];
+      h += `<div class="cur-sec"><div class="row"><span class="mnum">${i+1}</span><div class="grow"><b>${esc(s.t)}</b> ${s.level?`<span class="chip" style="margin-left:4px">${esc(s.level)}</span>`:""}${s.custom?` <span class="chip vi">Tuya</span>`:""}<p class="tiny muted">${esc(s.desc)}</p></div>
+        <button class="icon-btn" data-act="moveSec" data-i="${i}" data-d="-1" aria-label="Subir">↑</button><button class="icon-btn" data-act="moveSec" data-i="${i}" data-d="1" aria-label="Bajar">↓</button><button class="icon-btn" data-act="editSection" data-id="${s.id}" aria-label="Editar">✎</button></div>
+        <div style="margin:8px 0 0 30px">${s.items.map(it=>`<div class="ci"><span class="grow">• ${esc(it.text)}</span><button class="link" style="color:var(--muted);font-weight:500" data-act="editItem" data-sec="${s.id}" data-id="${it.id}">Editar</button></div>`).join("")}
+        <button class="link" data-act="addItem" data-sec="${s.id}">+ Agregar punto</button></div></div>`;
+    });
+    h += `</div>`;
+  });
+  h += `<button class="btn ghost block mt3" data-act="resetCurriculum">Restaurar las 17 misiones originales</button>`;
+  $("#app").innerHTML = h;
+}
+
+function renderData(){
+  $("#top").innerHTML = brandTop("Datos y copias de seguridad");
+  const n = db.students.length, size = (()=>{ try{ return (JSON.stringify(db).length/1024).toFixed(1); }catch(e){ return "?"; } })();
+  $("#app").innerHTML = `
+  <div class="card mt"><p class="kicker">Dónde se guarda</p><p class="mt">Todo vive en <b>este navegador, en este dispositivo</b>. Nada se sube a GitHub ni a internet, así que la página puede ser pública sin exponer a tus estudiantes.</p>
+  <p class="small muted mt">${n} estudiante${n===1?"":"s"} · ${size} KB · última copia: ${db.lastBackup?fmtDay(db.lastBackup)+" ("+agoTxt(daysSince(db.lastBackup))+")":"nunca"}${storageOK?"":" · <span style='color:var(--coral)'>el guardado falló</span>"}</p></div>
+  <div class="card mt"><p class="kicker">Copia de seguridad</p><p class="small muted mt">Descárgala cada semana y guárdala en Drive. Para usarlo en otro dispositivo (computador y celular), descarga aquí y restaura allá.</p>
+    <button class="btn gold block mt" data-act="exportData">Descargar copia (.json)</button>
+    <button class="btn block mt" data-act="importData">Restaurar desde una copia</button></div>
+  <div class="card mt"><p class="kicker">Desde Fluency OS</p><p class="small muted mt">Cuando un estudiante te mande su archivo <b>.qkesl</b> (Toolbox → Datos → Exportar en su journal), ábrelo desde su ficha con “Importar .qkesl”: se marcan solas las misiones que completó.</p></div>
+  <button class="btn danger block mt3" data-act="wipe">Borrar todo de este navegador</button>`;
+}
+
+/* ---------- hojas (formularios) ---------- */
+function openSheet(html, onMount){ $("#sheet").innerHTML = html; $("#scrim").classList.add("on"); document.body.style.overflow="hidden"; if(onMount) onMount(); }
+function closeSheet(){ $("#scrim").classList.remove("on"); document.body.style.overflow=""; }
+$("#scrim").addEventListener("click", e=>{ if(e.target.id==="scrim") closeSheet(); });
+
+function studentSheet(){
+  openSheet(`<p class="kicker">Nuevo estudiante</p><h2 class="display mt" style="margin-top:6px">¿Quién empieza?</h2>
+    <label class="field"><span>Nombre</span><input class="input" id="f_name" autocomplete="off"></label>
+    <div class="grid2"><label class="field"><span>Nivel</span><input class="input" id="f_level" placeholder="A1, A2, B1…"></label>
+    <label class="field"><span>Programa</span><input class="input" id="f_program" placeholder="Essential, Mastery…"></label></div>
+    <div class="grid2"><label class="field"><span>WhatsApp</span><input class="input" id="f_phone" inputmode="tel" placeholder="+57…"></label>
+    <label class="field"><span>Inicio</span><input class="input" type="date" id="f_start" value="${dayKey()}"></label></div>
+    <label class="field"><span>Nivel de entrada (dónde empieza su ruta)</span><select class="input" id="f_entry">${ENTRY.map(e=>`<option value="${e.k}">${e.label} → misión ${e.m+1}</option>`).join("")}</select></label>
+    <div class="grid2"><label class="field"><span>Día de clase</span><select class="input" id="f_dow"><option value="">—</option>${DOW.slice(1).map((d,k)=>`<option value="${k+1}">${d}</option>`).join("")}</select></label>
+    <label class="field"><span>Hora</span><input class="input" type="time" id="f_time" value="19:00"></label></div>
+    <p class="tiny faint" style="margin-top:6px">Más días de clase: en su Ficha.</p>
+    <label class="field"><span>¿Ya completó misiones de su ruta?</span><select class="input" id="f_upto"><option value="-1">No, empieza ahora</option>${secs().map((s,i)=>`<option value="${i}">Hasta la ${i+1} · ${esc(s.t)}</option>`).join("")}</select></label>
+    <div class="actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn gold" data-act="saveStudent">Guardar</button></div>`, ()=>$("#f_name").focus());
+}
+function classSheet(c, pre){
+  const st = student(), a = analyze(st), S = secs(), edit = !!c;
+  c = c || Object.assign({date:dayKey(), time:"", att:"asistio", sec:S[Math.min(a.cur,S.length-1)]?.id||"", covered:"", homework:"", note:""}, pre||{});
+  openSheet(`<p class="kicker">${edit?"Editar clase":"Registrar clase"}</p><h2 class="display" style="margin-top:6px">${esc(st.name)}</h2>
+    <div class="grid2"><label class="field"><span>Fecha</span><input class="input" type="date" id="c_date" value="${esc(c.date)}"></label>
+    <label class="field"><span>Asistencia</span><select class="input" id="c_att">${Object.entries(ATT).map(([k,v])=>`<option value="${k}"${c.att===k?" selected":""}>${v}</option>`).join("")}</select></label></div>
+    <label class="field"><span>Misión trabajada</span><select class="input" id="c_sec"><option value="">— Ninguna / repaso —</option>${S.map((s,i)=>`<option value="${s.id}"${c.sec===s.id?" selected":""}>${i+1} · ${esc(s.t)}</option>`).join("")}</select></label>
+    <label class="field"><span>Qué vimos</span><textarea class="input" id="c_cov" placeholder="Temas, ejercicios, en qué parte quedamos…">${esc(c.covered)}</textarea></label>
+    <label class="field"><span>Tarea</span><textarea class="input" id="c_hw" style="min-height:56px">${esc(c.homework)}</textarea></label>
+    <label class="field"><span>Nota para la próxima vez</span><textarea class="input" id="c_note" style="min-height:56px" placeholder="Dificultades, qué repasar al volver…">${esc(c.note)}</textarea></label>
+    <div id="c_items"></div>
+    ${edit?`<button class="link mt" style="color:var(--coral)" data-act="deleteClass" data-id="${c.id}">Eliminar esta clase</button>`:""}
+    <input type="hidden" id="c_time" value="${esc(c.time||"")}">
+    <div class="actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn gold" data-act="saveClass" data-id="${edit?c.id:""}">Guardar</button></div>`, ()=>{
+      const paint = () => {
+        const sid = $("#c_sec").value, s = S.find(x=>x.id===sid), box = $("#c_items");
+        if(!s){ box.innerHTML=""; return; }
+        const ids = allIds(s);
+        box.innerHTML = `<div class="well mt"><p class="tiny muted" style="margin-bottom:4px">Marca lo que quedó dominado en esta clase</p>${ids.map(id=>{const lab = id===s.id?"Misión completa: "+s.t:(s.items.find(i=>i.id===id)||{}).text; return `<label class="item" style="cursor:pointer"><input type="checkbox" data-cid="${id}" ${has(st,id)?"checked":""} style="width:20px;height:20px;accent-color:#93B89C"><p>${esc(lab)}</p></label>`;}).join("")}</div>`;
+      };
+      $("#c_sec").onchange = paint; paint();
+    });
+}
+function itemSheet(secId, itemId){
+  const s = secs().find(x=>x.id===secId), it = itemId ? s.items.find(i=>i.id===itemId) : null;
+  openSheet(`<p class="kicker">${it?"Editar punto":"Nuevo punto"} · Misión ${secs().indexOf(s)+1}</p><h2 class="display" style="margin-top:6px">${esc(s.t)}</h2>
+    <label class="field"><span>Lo que el estudiante debe saber o hacer</span><textarea class="input" id="i_text" placeholder="Ej.: Usa he/she/it con -s en presente">${esc(it?it.text:"")}</textarea></label>
+    <p class="tiny faint mt">Se agrega a la ruta de todos los estudiantes.</p>
+    ${it?`<button class="link mt" style="color:var(--coral)" data-act="deleteItem" data-sec="${s.id}" data-id="${it.id}">Eliminar punto</button>`:""}
+    <div class="actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn gold" data-act="saveItem" data-sec="${s.id}" data-id="${it?it.id:""}">Guardar</button></div>`, ()=>$("#i_text").focus());
+}
+function sectionSheet(id){
+  const S = secs(), s = id ? S.find(x=>x.id===id) : null, i = s ? S.indexOf(s) : S.length;
+  openSheet(`<p class="kicker">${s?"Editar misión "+(i+1):"Nueva misión o bloque"}</p>
+    <label class="field"><span>Título</span><input class="input" id="s_t" value="${esc(s?s.t:"")}" placeholder="Ej.: Phrasal Verbs"></label>
+    <div class="grid2"><label class="field"><span>Nivel</span><input class="input" id="s_level" value="${esc(s?s.level:"")}" placeholder="B1"></label>
+    <label class="field"><span>Fase</span><select class="input" id="s_phase">${PHASES.map(p=>`<option value="${p.id}"${(s?s.phase:"extra")===p.id?" selected":""}>${p.label} · ${p.es}</option>`).join("")}</select></label></div>
+    <label class="field"><span>Descripción corta</span><input class="input" id="s_desc" value="${esc(s?s.desc:"")}"></label>
+    <label class="field"><span>Página (opcional, dentro de /lecciones/)</span><input class="input" id="s_file" value="${esc(s?s.file:"")}" placeholder="steps/step08.html"></label>
+    ${!s?`<label class="field"><span>Posición</span><select class="input" id="s_pos"><option value="${S.length}">Al final</option>${S.map((x,k)=>`<option value="${k+1}">Después de ${k+1} · ${esc(x.t)}</option>`).join("")}</select></label>`:""}
+    ${s?`<button class="link mt" style="color:var(--coral)" data-act="deleteSection" data-id="${s.id}">Eliminar esta misión</button>`:""}
+    <div class="actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn gold" data-act="saveSection" data-id="${s?s.id:""}">Guardar</button></div>`, ()=>{ if(!s) $("#s_t").focus(); });
+}
+
+/* ---------- acciones ---------- */
+function toggle(st, id){
+  if(st.progress[id]) delete st.progress[id]; else st.progress[id] = {d:dayKey()};
+  save();
+}
+function summaryText(st){
+  const a = analyze(st), lc = a.lastClass;
+  let t = `📋 ${st.name}${st.level?" ("+st.level+")":""}\n`;
+  t += `Entró: ${entryLabel(st)} · ${a.pct}% de su ruta (${a.doneMissions}/${a.total} misiones)\nVa en: ${secLabel(a.cur)}\n`;
+  t += `Última clase: ${lc?fmtDay(lc.date)+" ("+agoTxt(daysSince(lc.date))+")":"sin registro"}\n`;
+  if(lc&&lc.covered) t += `Vimos: ${lc.covered}\n`;
+  if(lc&&lc.homework) t += `Tarea: ${lc.homework}\n`;
+  if(a.gaps.length) t += `\nPendiente de lo ya visto:\n` + a.gaps.map(g=>"• "+(g.main?"Misión "+(g.i+1)+" "+g.sec.t+" (sin cerrar)":g.text+" — M"+(g.i+1))).join("\n") + "\n";
+  if(a.pendingNow.length) t += `\nPara cerrar la misión actual:\n` + a.pendingNow.map(it=>"• "+it.text).join("\n");
+  return t.trim();
+}
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast("Copiado"); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); toast("Copiado");}catch(_){toast("No se pudo copiar");} ta.remove(); }
+}
+function download(name, text){
+  const blob = new Blob([text],{type:"application/json"}), url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+let tt; function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2200); }
+
+const ACT = {
+  close: closeSheet,
+  routeIn: el => { const st = student(); st.route[el.dataset.id] = "in"; save(); renderStudent(); toast("Incluida en su ruta"); },
+  routeOut: el => { const st = student(); st.route[el.dataset.id] = "out"; save(); renderStudent(); toast("Quitada de su ruta"); },
+  addSlot: () => { const st = student(), sl = {dow:+$("#sl_dow").value, time:$("#sl_time").value||"19:00", dur:+$("#sl_dur").value||60}; if(st.slots.some(x=>x.dow===sl.dow&&x.time===sl.time)){ toast("Ese horario ya existe"); return; } st.slots.push(sl); save(); renderStudent(); toast("Horario agregado"); },
+  removeSlot: el => { const st = student(); st.slots = st.slots.filter(x=>!(x.dow===+el.dataset.dow && x.time===el.dataset.time)); save(); renderStudent(); },
+  wk: el => { const d = +el.dataset.d; ui.week = d===0 ? dayKey(mondayOf(new Date())) : addDays(ui.week, d); renderWeek(); },
+  jumpDay: el => { const t = document.getElementById("d-"+el.dataset.d); if(t) t.scrollIntoView({behavior:"smooth"}); },
+  occ: el => occSheet(db.students.find(s=>s.id===el.dataset.id), el.dataset.date, el.dataset.time),
+  savePlan: el => { const st = student(), k = el.dataset.date+"|"+el.dataset.time, v = $("#o_plan").value.trim(); if(v) st.plans[k]=v; else delete st.plans[k]; save(); closeSheet(); render(); toast("Plan guardado"); },
+  logFromOcc: el => { const st = student(), k = el.dataset.date+"|"+el.dataset.time; classSheet(null, {date:el.dataset.date, time:el.dataset.time, covered:st.plans[k]||""}); },
+  quickMiss: el => { const st = student(); st.classes.push({id:uid(), date:el.dataset.date, time:el.dataset.time, att:"falto", sec:"", covered:"", homework:"", note:"", created:new Date().toISOString()}); save(); closeSheet(); render(); toast("Falta registrada"); },
+  editClassFromOcc: el => classSheet(student().classes.find(c=>c.id===el.dataset.cid)),
+  newStudent: studentSheet,
+  saveStudent(){
+    const name = $("#f_name").value.trim(); if(!name){ toast("Escribe el nombre"); return; }
+    const st = {id:uid(), name, entryId:"m1", entryK:"", route:{}, slots:[], plans:{}, level:$("#f_level").value.trim(), program:$("#f_program").value.trim(), phone:$("#f_phone").value.trim(), start:$("#f_start").value||dayKey(), goal:"", notes:"", schedule:"", status:"activo", progress:{}, classes:[], journal:null, created:new Date().toISOString()};
+    setEntry(st, $("#f_entry").value);
+    if($("#f_dow").value) st.slots.push({dow:+$("#f_dow").value, time:$("#f_time").value||"19:00", dur:60});
+    const upto = +$("#f_upto").value; secs().forEach((s,i)=>{ if(i<=upto && inRoute(st,i)) st.progress[s.id]={d:dayKey()}; });
+    db.students.push(st); save(); closeSheet(); go("student",{sid:st.id, tab:"resumen"});
+  },
+  open: el => { closeSheet(); go("student",{sid:el.dataset.id, tab:"resumen"}); },
+  tab: el => { ui.tab = el.dataset.v; renderStudent(); },
+  filter: el => { ui.filter = el.dataset.v; saveUI(); renderHome(); },
+  toggle: el => { toggle(student(), el.dataset.id); renderStudent(); },
+  expand: el => { ui.open[el.dataset.id] = !ui.open[el.dataset.id]; renderStudent(); },
+  markUpTo: el => {
+    const i = +el.dataset.i, S = secs(), st = student();
+    if(!confirm(`¿Marcar como completadas las misiones 1 a ${i+1} y todos sus puntos?`)) return;
+    S.forEach((s,k)=>{ if(k<=i && inRoute(st,k)) allIds(s).forEach(id=>{ if(!st.progress[id]) st.progress[id]={d:dayKey()}; }); });
+    save(); renderStudent(); toast("Listo");
+  },
+  logClass: () => classSheet(null),
+  editClass: el => classSheet(student().classes.find(c=>c.id===el.dataset.id)),
+  saveClass: el => {
+    const st = student(), id = el.dataset.id;
+    const c = {id:id||uid(), date:$("#c_date").value||dayKey(), time:$("#c_time").value, att:$("#c_att").value, sec:$("#c_sec").value, covered:$("#c_cov").value.trim(), homework:$("#c_hw").value.trim(), note:$("#c_note").value.trim(), created:new Date().toISOString()};
+    if(id){ const k = st.classes.findIndex(x=>x.id===id); c.created = st.classes[k].created; st.classes[k] = c; } else st.classes.push(c);
+    document.querySelectorAll("#c_items input[data-cid]").forEach(cb=>{ const k = cb.dataset.cid; if(cb.checked && !st.progress[k]) st.progress[k]={d:c.date}; if(!cb.checked && st.progress[k]) delete st.progress[k]; });
+    if(c.time) delete st.plans[c.date+"|"+c.time];
+    save(); closeSheet(); render(); toast("Clase guardada");
+  },
+  deleteClass: el => { if(!confirm("¿Eliminar esta clase?")) return; const st=student(); st.classes = st.classes.filter(c=>c.id!==el.dataset.id); save(); closeSheet(); render(); },
+  deleteStudent: () => { const st = student(); if(!confirm(`¿Eliminar a ${st.name} y todo su historial? No se puede deshacer.`)) return; db.students = db.students.filter(s=>s.id!==st.id); save(); go("home"); },
+  copySummary: () => copy(summaryText(student())),
+  whatsapp: () => { const st = student(); const ph = (st.phone||"").replace(/[^\d]/g,""); const msg = `Hola ${st.name.split(" ")[0]}, ¿cómo vas? Te escribo para retomar tus clases. Quedamos en ${secLabel(analyze(st).cur)}.`; window.open((ph?"https://wa.me/"+ph:"https://wa.me/")+"?text="+encodeURIComponent(msg),"_blank","noopener"); },
+  importJournal: () => $("#fileJournal").click(),
+  addItem: el => itemSheet(el.dataset.sec),
+  editItem: el => itemSheet(el.dataset.sec, el.dataset.id),
+  saveItem: el => {
+    const text = $("#i_text").value.trim(); if(!text){ toast("Escribe el punto"); return; }
+    const s = secs().find(x=>x.id===el.dataset.sec);
+    if(el.dataset.id){ s.items.find(i=>i.id===el.dataset.id).text = text; } else { s.items.push({id:uid(), text}); ui.open[s.id]=true; }
+    save(); closeSheet(); render(); toast("Punto guardado");
+  },
+  deleteItem: el => { if(!confirm("¿Eliminar este punto de la ruta? Se quita para todos los estudiantes.")) return; const s = secs().find(x=>x.id===el.dataset.sec); s.items = s.items.filter(i=>i.id!==el.dataset.id); db.students.forEach(st=>delete st.progress[el.dataset.id]); save(); closeSheet(); render(); },
+  addSection: () => sectionSheet(null),
+  editSection: el => sectionSheet(el.dataset.id),
+  saveSection: el => {
+    const t = $("#s_t").value.trim(); if(!t){ toast("Escribe el título"); return; }
+    const vals = {t, level:$("#s_level").value.trim(), phase:$("#s_phase").value, desc:$("#s_desc").value.trim(), file:$("#s_file").value.trim()};
+    if(el.dataset.id){ Object.assign(secs().find(x=>x.id===el.dataset.id), vals); }
+    else { const pos = +$("#s_pos").value; db.curriculum.splice(pos,0,Object.assign({id:uid(), j:null, custom:true, items:[]}, vals)); }
+    sortCur(); save(); closeSheet(); render(); toast("Ruta actualizada");
+  },
+  deleteSection: el => { const s = secs().find(x=>x.id===el.dataset.id); if(!confirm(`¿Eliminar “${s.t}” de la ruta de todos los estudiantes?`)) return; db.curriculum = db.curriculum.filter(x=>x.id!==s.id); db.students.forEach(st=>allIds(s).forEach(id=>delete st.progress[id])); save(); closeSheet(); render(); },
+  moveSec: el => {
+    const i = +el.dataset.i, d = +el.dataset.d, S = db.curriculum, s = S[i];
+    const j = i+d;
+    if(j>=0 && j<S.length && S[j].phase===s.phase){ [S[i],S[j]]=[S[j],S[i]]; }
+    else { const pi = PHASES.findIndex(p=>p.id===s.phase)+d; if(pi<0||pi>=PHASES.length) return; s.phase = PHASES[pi].id; S.splice(i,1); if(d<0) S.splice(lastIndexOfPhase(s.phase)+1,0,s); else S.splice(firstIndexOfPhase(s.phase),0,s); }
+    sortCur(); save(); renderCurriculum();
+  },
+  resetCurriculum: () => {
+    if(!confirm("¿Restaurar las 17 misiones originales? Tus puntos agregados se conservan dentro de esas misiones; las misiones nuevas que creaste se eliminan.")) return;
+    const keep = new Map(db.curriculum.map(s=>[s.id,s.items]));
+    db.curriculum = JSON.parse(JSON.stringify(DEFAULT_SECTIONS)).map(s=>Object.assign(s,{items:keep.get(s.id)||[]}));
+    save(); renderCurriculum(); toast("Ruta restaurada");
+  },
+  exportData: () => { db.lastBackup = dayKey(); save(); download("seguimiento-estudiantes-"+dayKey()+".json", JSON.stringify({format:"pg-seguimiento", exportedAt:new Date().toISOString(), data:db},null,1)); toast("Copia descargada"); render(); },
+  importData: () => $("#fileBackup").click(),
+  wipe: () => { if(!confirm("¿Borrar TODOS los estudiantes y la ruta de este navegador?")) return; if(prompt('Escribe BORRAR para confirmar')!=="BORRAR") return; db = seed(); save(); go("home"); toast("Todo borrado"); }
+};
+
+document.addEventListener("click", e=>{
+  const g = e.target.closest("[data-go]"); if(g){ closeSheet(); go(g.dataset.go); return; }
+  const el = e.target.closest("[data-act]"); if(!el) return;
+  const fn = ACT[el.dataset.act]; if(fn){ e.preventDefault(); fn(el); }
+});
+document.addEventListener("input", e=>{
+  const f = e.target.dataset && e.target.dataset.f; if(!f || ui.view!=="student") return;
+  const st = student(); st[f] = e.target.value; if(f==="name" && !st.name.trim()) st.name="Sin nombre"; save();
+});
+document.addEventListener("change", e=>{
+  if(e.target.id==="e_lvl"){ const v = e.target.value; if(v && v!=="custom"){ setEntry(student(), v); renderStudent(); toast("Punto de entrada actualizado"); } return; }
+  if(e.target.id==="e_m"){ setEntry(student(), null, e.target.value); renderStudent(); toast("Punto de entrada actualizado"); return; }
+  const f = e.target.dataset && e.target.dataset.f; if(f==="status"||f==="start"){ renderStudent(); }
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeSheet(); });
+
+function readFile(input, cb){
+  const f = input.files && input.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = () => { try{ cb(JSON.parse(r.result)); }catch(err){ toast("Archivo no válido"); } input.value=""; }; r.readAsText(f);
+}
+$("#fileBackup").addEventListener("change", e=>readFile(e.target, obj=>{
+  const d = obj && obj.format==="pg-seguimiento" ? obj.data : obj;
+  let nd; try{ nd = normalize(d); }catch(err){ toast("Este archivo no es una copia del seguimiento"); return; }
+  if(!confirm(`Restaurar ${nd.students.length} estudiante(s) desde la copia. Esto reemplaza lo que hay ahora en este navegador. ¿Continuar?`)) return;
+  db = nd; save(); go("home"); toast("Copia restaurada");
+}));
+$("#fileJournal").addEventListener("change", e=>readFile(e.target, obj=>{
+  const d = obj && obj.data ? obj.data : obj;
+  if(!d || !Array.isArray(d.completedMissions)){ toast("No es un archivo de Fluency OS (.qkesl)"); return; }
+  const st = student(); if(!st) return;
+  const mp = d.missionProgress || {}; let n = 0;
+  d.completedMissions.map(Number).forEach(j=>{
+    const s = secs().find(x=>x.j===j); if(!s || st.progress[s.id]) return;
+    const at = (mp[j] && mp[j].completedAt) ? String(mp[j].completedAt).slice(0,10) : dayKey();
+    st.progress[s.id] = {d:at, src:"journal"}; n++;
+  });
+  st.journal = {importedAt:dayKey(), name:d.name||"", missions:d.completedMissions.length, lastActive:d.lastActiveDate||null, hours:d.hours||0};
+  save(); renderStudent();
+  toast(n ? `${n} ${n===1?"misión marcada":"misiones marcadas"} desde el journal` : "Sin misiones nuevas que marcar");
+}));
+
+sortCur();
+fromHash();
+window.addEventListener("hashchange", ()=>{ fromHash(); render(); });
+render();
+</script>
+</body>
+</html>
