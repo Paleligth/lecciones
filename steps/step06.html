@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="An interactive English class about deictic expressions for reference in space and time.">
-  <title>Reference Point · Deictic Expressions · ProfGermandario</title>
+  <meta name="google" content="notranslate">
+  <meta name="description" content="An interactive English class about deictic expressions (here, there, now, later, this, that) and there is / there are — with English audio on every example.">
+  <title>Reference Point · Deictics &amp; There is / There are · ProfGermandario</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&display=swap" rel="stylesheet">
@@ -29,88 +30,409 @@
     @media(max-width:860px){.hero{min-height:auto;padding-top:80px}.hero-inner{grid-template-columns:1fr;gap:40px}.compass{max-width:520px;width:90%;margin:auto}.section-head{grid-template-columns:1fr}.decoder{grid-template-columns:1fr}.word-list{position:static;display:flex;overflow:auto;padding-bottom:5px}.word-btn{white-space:nowrap}.coordinates,.distance-notes,.builder-grid{grid-template-columns:1fr 1fr}.movement-grid{grid-template-columns:1fr}}
     @media(max-width:590px){.wrap{width:min(100% - 22px,1120px)}section{padding:55px 0}.hero{padding-top:58px}.hero h1{font-size:clamp(3.8rem,18vw,6rem)}.hero-inner{gap:25px}.compass{width:100%}.marker{font-size:.58rem;padding:6px 8px}.coordinates,.distance-notes,.builder-grid,.contrast-grid,.answers{grid-template-columns:1fr}.scale-title,.builder-head{display:block}.distance-line{margin-left:10%;margin-right:10%}.p1:after{content:"here · near"}.p2:after{content:"close"}.p3:after{content:"there · far"}.moments{overflow-x:auto;grid-template-columns:repeat(5,125px);padding-bottom:10px}.time-line{width:625px}.word-detail{min-height:0}.wa span{display:none}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+    /* ===== Upgrade: audio, there is / there are, labs ===== */
+    [data-speak]{display:flex;align-items:center;gap:10px}
+    .say{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1.5px solid rgba(255,90,60,.38);background:#fff;color:var(--coral);display:inline-grid;place-items:center;font-size:.72rem;line-height:1;padding:0 0 0 2px;transition:.18s}
+    .say:hover{background:var(--coral);color:#fff;border-color:var(--coral)}
+    .say.playing,.big-play.playing,.btn.playing,.play-all.playing,.mini.playing{background:var(--coral);color:#fff;border-color:var(--coral);animation:ping 1s infinite}
+    .say.big{width:54px;height:54px;flex-basis:54px;font-size:1.05rem}
+    @keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,90,60,.45)}100%{box-shadow:0 0 0 12px rgba(255,90,60,0)}}
+    .word-title{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.word-title h3{margin:12px 0!important}
+    .example{display:flex;gap:12px;align-items:flex-start}.example .say{margin-top:1px}
+    .play-all,.mini{border:0;border-radius:99px;background:var(--ink);color:#fff;padding:10px 16px;font-weight:800;font-size:.86rem}
+    .mini.light{background:#fff;color:var(--ink);border:1px solid rgba(26,23,48,.12)}
+    .word-link{display:inline-block;margin-top:12px;font-weight:800;color:var(--coral-dark)}
+    .lines{background:var(--cloud);border-radius:14px;padding:6px 12px}.lines>div{padding:7px 0;font:.84rem "DM Mono",monospace;border-bottom:1px solid rgba(26,23,48,.07)}.lines>div:last-child{border:0}
+    .note-lines{margin-top:12px;display:grid;gap:6px}.note-lines>div{font-weight:700;font-size:.9rem}
+    .moment [data-speak]{justify-content:center;text-align:left}
+    .time-rule .note-lines{margin-top:12px}
+    .pair p[data-speak]{align-items:flex-start}
+    /* audio dock */
+    .audio-dock{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:31}
+    .dock-pill{border:0;border-radius:999px;background:var(--ink);color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 12px 32px rgba(26,23,48,.3);display:inline-flex;gap:8px;align-items:center}
+    .dock-pill .dot-live{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+    .dock-pill .dot-live.warn{background:var(--amber)}
+    .dock-panel{position:absolute;left:0;bottom:62px;width:min(350px,calc(100vw - 40px));background:#fff;border-radius:22px;padding:18px;box-shadow:0 24px 60px rgba(26,23,48,.25);border:1px solid rgba(26,23,48,.08)}
+    .dock-panel[hidden]{display:none}
+    .dock-title{font:800 1.15rem Fraunces,serif}.dock-sub{font:.62rem "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)}
+    .dock-panel label{display:block;font:.6rem "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);margin:12px 0 5px}
+    .dock-panel select{width:100%;border:1px solid rgba(26,23,48,.15);border-radius:12px;padding:10px;background:#faf8f5;color:var(--ink)}
+    .seg{display:inline-flex;background:var(--cloud);border-radius:99px;padding:3px;gap:3px;flex-wrap:wrap}
+    .seg button{border:0;background:transparent;border-radius:99px;padding:8px 14px;font-weight:800;color:var(--soft);font-size:.82rem}
+    .seg button.on{background:var(--ink);color:#fff}
+    .dock-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .dock-test{border:0;border-radius:99px;background:var(--coral);color:#fff;padding:10px 16px;font-weight:800;margin-top:14px}
+    .dock-note{font-size:.8rem;color:var(--soft);margin:12px 0 0;line-height:1.45}.dock-note.warn{color:#8a5a00;background:#fff7e8;padding:10px;border-radius:12px}
+    .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;font-size:.9rem;max-width:min(520px,calc(100vw - 30px));transition:.3s;box-shadow:0 18px 40px rgba(26,23,48,.3)}.toast.show{transform:translate(-50%,0)}
+    /* existence section */
+    .sub-head{margin:62px 0 6px;font:800 clamp(1.7rem,3.4vw,2.6rem)/1 Fraunces,serif;letter-spacing:-.03em}.sub-copy{color:var(--soft);margin:0 0 8px;max-width:680px}
+    .coordinates.two{grid-template-columns:1fr 1fr}
+    .exist-word{color:var(--coral-dark);font-weight:800}
+    .hay-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+    .hay{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:12px 14px}
+    .hay small{display:block;color:#bdb8cc;font:.7rem "DM Mono",monospace;margin-bottom:6px}.hay [data-speak]{color:#fff;font-weight:700}
+    .form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+    .form-card{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--shadow);border-top:4px solid var(--mint)}.form-card:nth-child(2){border-color:var(--coral)}.form-card:nth-child(3){border-color:var(--amber)}.form-card:nth-child(4){border-color:var(--wine)}
+    .form-card h4{font:800 1.3rem Fraunces,serif;margin:0 0 4px}.formula{font:.7rem "DM Mono",monospace;color:var(--mist);margin-bottom:8px;line-height:1.6}
+    .form-card [data-speak]{padding:9px 0;border-bottom:1px solid #eee9e3;font-weight:700;font-size:.9rem;align-items:flex-start}.form-card [data-speak]:last-child{border:0}
+    .rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .rule{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+    .tag{display:inline-block;font:.62rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em;padding:5px 9px;border-radius:99px;background:#d4f6ef;color:#087260}.rule.are .tag{background:#ead7f7;color:#59218a}.rule.tip .tag{background:#ffebbb;color:#795000}
+    .rule h4{font:800 1.25rem Fraunces,serif;margin:10px 0 6px}.rule .note{color:var(--soft);font-size:.88rem;margin:0 0 6px}
+    .rule [data-speak]{padding:7px 0;font-weight:700;font-size:.9rem;align-items:flex-start}
+    .ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .step-card{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--shadow);border-left:4px solid var(--amber)}
+    .step-card .when{font:.62rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--amber-dark)}
+    .step-card h4{font:800 1.3rem Fraunces,serif;margin:6px 0 8px}
+    .step-card [data-speak]{padding:6px 0;font-weight:700;font-size:.9rem;align-items:flex-start}
+    .scene{background:var(--ink);color:#fff;border-radius:34px;padding:clamp(22px,4vw,46px);margin-top:24px;box-shadow:0 26px 75px rgba(26,23,48,.2)}
+    .scene-head{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap;margin-bottom:20px}.scene-head h3{font:800 clamp(1.8rem,4vw,3rem)/1 Fraunces,serif;margin:6px 0 0}.scene-head p{color:#ccc8d8;max-width:430px;margin:0}
+    .scene-controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+    .scene .seg{background:rgba(255,255,255,.08)}.scene .seg button{color:#ccc8d8}.scene .seg button.on{background:var(--coral);color:#fff}
+    .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .tile{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 8px 12px;text-align:center;cursor:pointer;transition:.18s;color:#fff;user-select:none}
+    .tile:hover,.tile.on{border-color:var(--coral);background:rgba(255,90,60,.14)}
+    .tile .em{font-size:2rem;line-height:1.1}.tile .nm{font-weight:800;margin:6px 0 9px;font-size:.86rem}.tile.zero .em{opacity:.28;filter:grayscale(1)}
+    .stepper{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border-radius:99px;padding:3px}
+    .stepper button{width:27px;height:27px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-weight:900;padding:0;line-height:1}
+    .stepper b{min-width:16px;font-family:"DM Mono",monospace}
+    .scene-out{margin-top:18px;background:#fff;color:var(--ink);border-radius:22px;padding:18px 22px;min-height:120px}
+    .scene-out .lbl{font:.62rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--coral)}
+    .scene-out .line{display:flex;gap:12px;align-items:center;font:700 clamp(1.1rem,2.6vw,1.55rem)/1.3 Fraunces,serif;padding:7px 0}
+    .scene-out .line.alt{font:600 .95rem Figtree,sans-serif;color:var(--soft)}
+    .v{color:var(--coral-dark);background:#ffe8e2;border-radius:6px;padding:0 4px}
+    .scene-why{margin:10px 0 0;color:var(--soft);font-size:.88rem}
+    .scene-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .ghost{border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;border-radius:99px;padding:10px 15px;font-weight:800}
+    .ghost.playing{background:var(--coral);border-color:var(--coral)}
+    .clinic{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .fix{background:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+    .fix .wrong{color:#a72e18;text-decoration:line-through;text-decoration-color:rgba(167,46,24,.5);font-weight:700;margin:0 0 10px;display:flex;gap:10px}
+    .fix .wrong i{font-style:normal;text-decoration:none;display:inline-grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#ffdcd4}
+    .fix .right{font-weight:800;align-items:flex-start}.fix small{display:block;color:var(--mist);margin-top:9px;font-size:.82rem}
+    .out-actions{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+    .listen-stage{display:flex;gap:18px;align-items:center;margin-top:24px;flex-wrap:wrap}
+    .big-play{width:92px;height:92px;border-radius:50%;border:0;background:var(--coral);color:#fff;font-size:1.9rem;box-shadow:0 16px 40px rgba(255,90,60,.35);padding-left:6px}
+    .listen-help{color:var(--soft);max-width:420px}
+    .listen-options{display:grid;gap:9px;margin-top:22px}
+    .feedback .say{vertical-align:middle;margin-left:6px}
+    @media(max-width:860px){.form-grid{grid-template-columns:1fr 1fr}.rules-grid,.ladder,.clinic{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:590px){.form-grid,.rules-grid,.ladder,.clinic,.hay-grid,.coordinates.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.dock-pill .lbl{display:none}.audio-dock{left:14px}.time-stage{overflow-x:auto;-webkit-overflow-scrolling:touch}.time-stage .moments{overflow-x:visible}}
   </style>
 </head>
 <body>
   <div class="bg" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status"></div>
   <header class="hero" id="home"><div class="wrap hero-inner">
-    <div><div class="eyebrow">Deictic expressions · Class 5</div><h1>Reference <em>Point.</em></h1><p class="hero-copy">Words like <strong>here, there, now, later, near,</strong> and <strong>far</strong> are coordinates. Decode the speaker’s position in space and time, and the sentence becomes easier to understand.</p><div class="hero-actions"><a class="btn btn-primary" href="#center">Find the center →</a><a class="btn btn-secondary" href="#builder">Build a sentence</a></div></div>
+    <div><div class="eyebrow">Deictic expressions · There is / There are · Step 06</div><h1>Reference <em>Point.</em></h1><p class="hero-copy">Words like <strong>here, there, now, later, near,</strong> and <strong>far</strong> are coordinates. Decode the speaker’s position in space and time — then learn the <strong>other “there”</strong>: <strong>there is / there are</strong>, the English way to say <em>hay</em>.</p><div class="hero-actions"><a class="btn btn-primary" href="#center">Find the center →</a><a class="btn btn-secondary" href="#exist">There is / there are</a><button type="button" class="btn btn-secondary" data-say="Welcome! Here and there, now and later. There is a lot to learn today, and there are many examples for you.">🔊 Test the audio</button></div></div>
     <div class="compass" aria-label="A reference compass connecting speaker, space, and time"><div class="axis x"></div><div class="axis y"></div><div class="ring"></div><div class="center"><div><b>speaker</b><small>REFERENCE CENTER</small></div></div><span class="marker here">HERE</span><span class="marker there">THERE</span><span class="marker now">NOW</span><span class="marker later">LATER</span><span class="marker near">NEAR</span><span class="marker far">FAR</span></div>
   </div></header>
 
-  <div class="wrap sticky-nav"><nav class="nav-shell" aria-label="Lesson sections"><a href="#home">Home</a><a href="#center">The center</a><a href="#decoder">Word decoder</a><a href="#space">Space</a><a href="#time">Time</a><a href="#movement">Movement</a><a href="#builder">Build</a><a href="#practice">Practice</a></nav></div>
+  <div class="wrap sticky-nav"><nav class="nav-shell" aria-label="Lesson sections"><a href="#home">Home</a><a href="#center">The center</a><a href="#decoder">Word decoder</a><a href="#space">Space</a><a href="#time">Time</a><a href="#movement">Movement</a><a href="#exist">There is / are</a><a href="#builder">Build</a><a href="#listen">Listening</a><a href="#practice">Practice</a></nav></div>
 
   <main>
     <section id="center"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">01 · The core idea</div><h2>Meaning moves with the speaker.</h2></div><p>A deictic expression cannot be fully understood without context. We need to know who is speaking, where the speaker is, and when the speaker says it.</p></div>
-      <div class="origin reveal"><h3>Every message has an invisible <span>“I · here · now”</span> center.</h3><p class="origin-copy">From that center, English points to people, locations, moments, objects, and directions. If the center changes, the reference may change even when the words stay exactly the same.</p><div class="coordinates"><div class="coordinate"><div class="icon">●</div><strong>Person</strong><p><b>I / you</b> depend on who is speaking and who is listening.</p></div><div class="coordinate"><div class="icon">⌖</div><strong>Space</strong><p><b>Here / this / near</b> are interpreted from a location.</p></div><div class="coordinate"><div class="icon">◷</div><strong>Time</strong><p><b>Now / today / later</b> are interpreted from a moment.</p></div></div><div class="origin-example"><span class="person-word">I</span> need <span class="space-word">this</span> package <span class="space-word">here</span> <span class="time-word">now</span>.</div></div>
+      <div class="origin reveal"><h3>Every message has an invisible <span>“I · here · now”</span> center.</h3><p class="origin-copy">From that center, English points to people, locations, moments, objects, and directions. If the center changes, the reference may change even when the words stay exactly the same.</p><div class="coordinates"><div class="coordinate"><div class="icon">●</div><strong>Person</strong><p><b>I / you</b> depend on who is speaking and who is listening.</p></div><div class="coordinate"><div class="icon">⌖</div><strong>Space</strong><p><b>Here / this / near</b> are interpreted from a location.</p></div><div class="coordinate"><div class="icon">◷</div><strong>Time</strong><p><b>Now / today / later</b> are interpreted from a moment.</p></div></div><div class="origin-example" data-speak="I need this package here now."><span><span class="person-word">I</span> need <span class="space-word">this</span> package <span class="space-word">here</span> <span class="time-word">now</span>.</span></div></div>
     </div></section>
 
-    <section id="decoder"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">02 · Essential vocabulary</div><h2>Decode the coordinate.</h2></div><p>Select a word to see what it points to, its grammatical pattern, natural examples, and the contrast learners must remember.</p></div><div class="decoder reveal"><div class="word-list" id="wordList"></div><article class="word-detail" id="wordDetail"></article></div></div></section>
+    <section id="decoder"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">02 · Essential vocabulary</div><h2>Decode the coordinate.</h2></div><p>Select a word to see what it points to, its pattern, six natural examples with audio, and the contrast learners must remember. Press <b>▶</b> on any line to hear it.</p></div><div class="decoder reveal"><div class="word-list" id="wordList"></div><article class="word-detail" id="wordDetail"></article></div></div></section>
 
     <section id="space"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">03 · Space and distance</div><h2>Near the center or away from it?</h2></div><p>English organizes spatial reference around proximity. The boundary is flexible: “here” may mean this chair, this room, this city, or even this country.</p></div>
-      <div class="scale-stage reveal"><div class="scale-title"><h3>A flexible distance scale</h3><p>The situation—not a fixed number of meters—defines “near” and “far.”</p></div><div class="distance-line"><i class="point p0"></i><i class="point p1"></i><i class="point p2"></i><i class="point p3"></i></div><div class="distance-notes"><div><strong>Near / nearby</strong><p>Near can take an object: “near the station.” Nearby normally stands alone: “The station is nearby.”</p></div><div><strong>Close to</strong><p>Close needs <b>to</b> before an object: “close to my house.” Do not say “close my house” for distance.</p></div><div><strong>Far from</strong><p>Far normally uses <b>from</b> before the reference point: “far from here.”</p></div></div></div>
+      <div class="scale-stage reveal"><div class="scale-title"><h3>A flexible distance scale</h3><p>The situation—not a fixed number of meters—defines “near” and “far.”</p></div><div class="distance-line"><i class="point p0"></i><i class="point p1"></i><i class="point p2"></i><i class="point p3"></i></div><div class="distance-notes">
+        <div><strong>Near / nearby</strong><p>Near can take an object: “near the station.” Nearby normally stands alone: “The station is nearby.”</p><div class="note-lines"><div data-speak>The station is near my house.</div><div data-speak>There's a bakery nearby.</div></div></div>
+        <div><strong>Close to</strong><p>Close needs <b>to</b> before an object: “close to my house.” Do not say “close my house” for distance.</p><div class="note-lines"><div data-speak>My office is close to the metro.</div><div data-speak>Stay close to me.</div></div></div>
+        <div><strong>Far from</strong><p>Far normally uses <b>from</b> before the reference point: “far from here.”</p><div class="note-lines"><div data-speak>The airport is far from here.</div><div data-speak>Is it far? No, it isn't far.</div></div></div>
+      </div></div>
     </div></section>
 
     <section id="time"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">04 · Time reference</div><h2>Locate the moment.</h2></div><p>The speaking moment is “now.” Other time words point backward or forward from it, so their calendar meaning changes every day.</p></div>
-      <div class="time-stage reveal"><div class="time-line"></div><div class="moments"><div class="moment"><div class="dot"></div><strong>before</strong><span>EARLIER · AGO</span><p>Three hours ago; earlier today.</p></div><div class="moment"><div class="dot"></div><strong>yesterday</strong><span>DAY BEFORE TODAY</span><p>The previous calendar day.</p></div><div class="moment now"><div class="dot"></div><strong>now</strong><span>AT THIS MOMENT</span><p>The speaker’s current time.</p></div><div class="moment"><div class="dot"></div><strong>later</strong><span>AFTER NOW</span><p>A future moment, not precisely stated.</p></div><div class="moment"><div class="dot"></div><strong>tomorrow</strong><span>DAY AFTER TODAY</span><p>The next calendar day.</p></div></div><div class="time-rule"><b>Important:</b> use <code>ago</code> after a completed amount of past time—“two days ago.” Use <code>in</code> before a future amount—“in two days.”</div></div>
+      <div class="time-stage reveal"><div class="time-line"></div><div class="moments">
+        <div class="moment"><div class="dot"></div><strong>before</strong><span>EARLIER · AGO</span><p data-speak>I called her three hours ago.</p></div>
+        <div class="moment"><div class="dot"></div><strong>yesterday</strong><span>DAY BEFORE TODAY</span><p data-speak>I saw him yesterday.</p></div>
+        <div class="moment now"><div class="dot"></div><strong>now</strong><span>AT THIS MOMENT</span><p data-speak>I'm studying English now.</p></div>
+        <div class="moment"><div class="dot"></div><strong>later</strong><span>AFTER NOW</span><p data-speak>I'll finish it later.</p></div>
+        <div class="moment"><div class="dot"></div><strong>tomorrow</strong><span>DAY AFTER TODAY</span><p data-speak>See you tomorrow!</p></div>
+      </div><div class="time-rule"><b>Important:</b> use <code>ago</code> after a completed amount of past time—“two days ago.” Use <code>in</code> before a future amount—“in two days.” Spanish <i>hace dos días</i> is <b>two days ago</b>, never “before two days.”<div class="note-lines"><div data-speak>I moved here two years ago.</div><div data-speak>The class starts in ten minutes.</div><div data-speak>I'll be back in two days.</div></div></div></div>
     </div></section>
 
     <section id="movement"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">05 · Direction and viewpoint</div><h2>Movement has a center too.</h2></div><p>Come and bring normally move toward the speaker, listener, or chosen meeting point. Go and take normally move away from that center.</p></div>
-      <div class="movement-grid"><article class="move toward reveal"><div class="move-head"><h3>Come / bring</h3><span class="arrow">→ ●</span></div><p><b>Come</b> moves a person toward the center. <b>Bring</b> moves an object toward the center with someone.</p><code>Please come here now.<br>Bring that chair over here.</code></article><article class="move away reveal"><div class="move-head"><h3>Go / take</h3><span class="arrow">● →</span></div><p><b>Go</b> moves a person away from the center. <b>Take</b> moves an object away from the center with someone.</p><code>Go there tomorrow.<br>Take this package over there.</code></article></div>
-      <div class="contrast-grid" style="margin-top:17px"><article class="contrast reveal"><h3>This / these vs. that / those</h3><div class="pair good"><span class="mark">✓</span><p><b>This</b> book here is mine.<small>One thing close to the center.</small></p></div><div class="pair good"><span class="mark">✓</span><p><b>Those</b> books over there are yours.<small>Multiple things away from the center.</small></p></div></article><article class="contrast reveal"><h3>Here / there as destinations</h3><div class="pair good"><span class="mark">✓</span><p>Come <b>here</b>.<small>Toward my current place.</small></p></div><div class="pair good"><span class="mark">✓</span><p>Go <b>there</b>.<small>Toward the place I indicate away from me.</small></p></div><div class="pair bad"><span class="mark">×</span><p>Go to there.<small>Here and there normally do not take “to.”</small></p></div></article></div>
+      <div class="movement-grid"><article class="move toward reveal"><div class="move-head"><h3>Come / bring</h3><span class="arrow">→ ●</span></div><p><b>Come</b> moves a person toward the center. <b>Bring</b> moves an object toward the center with someone.</p><div class="lines"><div data-speak>Please come here now.</div><div data-speak>Bring that chair over here.</div><div data-speak>Can you come to my office later?</div><div data-speak>Bring your passport tomorrow.</div></div></article><article class="move away reveal"><div class="move-head"><h3>Go / take</h3><span class="arrow">● →</span></div><p><b>Go</b> moves a person away from the center. <b>Take</b> moves an object away from the center with someone.</p><div class="lines"><div data-speak>Go there tomorrow.</div><div data-speak>Take this package over there.</div><div data-speak>I'm going to the bank now.</div><div data-speak>Take an umbrella. It's raining.</div></div></article></div>
+      <div class="contrast-grid" style="margin-top:17px"><article class="contrast reveal"><h3>This / these vs. that / those</h3><div class="pair good"><span class="mark">✓</span><p data-speak="This book here is mine."><span><b>This</b> book here is mine.<small>One thing close to the center.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="These books here are mine."><span><b>These</b> books here are mine.<small>Multiple things close to the center.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="That book over there is yours."><span><b>That</b> book over there is yours.<small>One thing away from the center.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="Those books over there are yours."><span><b>Those</b> books over there are yours.<small>Multiple things away from the center.</small></span></p></div></article><article class="contrast reveal"><h3>Here / there as destinations</h3><div class="pair good"><span class="mark">✓</span><p data-speak="Come here."><span>Come <b>here</b>.<small>Toward my current place.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="Go there."><span>Go <b>there</b>.<small>Toward the place I indicate away from me.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="Come over here and look at this."><span>Come <b>over here</b> and look at this.<small>“Over” adds emphasis, often with a gesture.</small></span></p></div><div class="pair bad"><span class="mark">×</span><p>Go to there. / Come to here.<small>Here and there normally do not take “to.”</small></p></div></article></div>
     </div></section>
 
-    <section id="builder"><div class="wrap"><div class="builder reveal"><div class="builder-head"><div><div class="eyebrow">06 · Sentence laboratory</div><h2>Build from coordinates.</h2></div><p>Choose the participant, direction, object distance, time, and item. The sentence changes its grammar to keep every reference natural.</p></div>
+    <section id="exist"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">06 · Existence</div><h2>There is. There are.</h2></div><p>English has two different <b>there</b>s. One points to a place. The other simply announces that something exists — it is the English way to say <i>hay</i>, <i>había</i>, <i>habrá</i>.</p></div>
+      <div class="origin reveal"><h3>One sentence, <span>two “theres.”</span></h3><p class="origin-copy">The first <b>there</b> has no meaning of place: it only opens the sentence so English has a subject. The second <b>there</b> is the deictic you already know — a place away from the speaker.</p><div class="coordinates two"><div class="coordinate"><div class="icon">①</div><strong>There + be · existence</strong><p>Unstressed, quick: <b>there’s / there are</b>. Spanish: <i>hay</i>. It never means “allí.”</p></div><div class="coordinate"><div class="icon">②</div><strong>There · place</strong><p>Stressed, often with a gesture: <b>over there</b>. Spanish: <i>allí / allá</i>.</p></div></div><div class="origin-example" data-speak="There's a café over there."><span><span class="exist-word">There's</span> a café over <span class="space-word">there</span>.</span></div>
+        <div class="hay-grid">
+          <div class="hay"><small>HAY UN BANCO</small><div data-speak>There is a bank on this street.</div></div>
+          <div class="hay"><small>HAY DOS BANCOS</small><div data-speak>There are two banks on this street.</div></div>
+          <div class="hay"><small>HABÍA MUCHA GENTE</small><div data-speak>There were a lot of people at the party.</div></div>
+          <div class="hay"><small>HABRÁ UNA REUNIÓN</small><div data-speak>There will be a meeting tomorrow.</div></div>
+          <div class="hay"><small>¿HAY WIFI AQUÍ?</small><div data-speak>Is there Wi-Fi here?</div></div>
+          <div class="hay"><small>NO HAY TAXIS</small><div data-speak>There aren't any taxis right now.</div></div>
+        </div>
+      </div>
+
+      <h3 class="sub-head reveal">The four forms.</h3><p class="sub-copy reveal">Questions move <b>is / are</b> to the front. Short answers repeat <b>there</b> + the verb — never just “Yes, is.”</p>
+      <div class="form-grid reveal">
+        <div class="form-card"><h4>Affirmative</h4><div class="formula">There is / There's + a/an + singular<br>There are + plural</div><div data-speak>There is a pharmacy on this street.</div><div data-speak>There's a bus stop near here.</div><div data-speak>There are two pharmacies on this street.</div><div data-speak>There is some milk in the fridge.</div><div data-speak>There are a lot of people here today.</div></div>
+        <div class="form-card"><h4>Negative</h4><div class="formula">There isn't a … · There aren't any …<br>There is no … · There are no …</div><div data-speak>There isn't a pharmacy on this street.</div><div data-speak>There aren't any buses after midnight.</div><div data-speak>There is no milk in the fridge.</div><div data-speak>There are no taxis right now.</div><div data-speak>There isn't much time.</div></div>
+        <div class="form-card"><h4>Questions</h4><div class="formula">Is there a …? · Are there any …?<br>How many … are there? · How much … is there?</div><div data-speak>Is there a pharmacy near here?</div><div data-speak>Are there any good restaurants nearby?</div><div data-speak>How many rooms are there?</div><div data-speak>How much milk is there?</div><div data-speak>Is there anything I can do?</div></div>
+        <div class="form-card"><h4>Short answers</h4><div class="formula">Yes, there is. · No, there isn't.<br>Yes, there are. · No, there aren't.</div><div data-speak>Is there a gym? Yes, there is.</div><div data-speak>Is there a pool? No, there isn't.</div><div data-speak>Are there any seats? Yes, there are.</div><div data-speak>Are there any tickets? No, there aren't.</div><div data-speak>Is there a problem? No, there's no problem.</div></div>
+      </div>
+
+      <h3 class="sub-head reveal">Is or are? Look at the noun.</h3><p class="sub-copy reveal">The verb agrees with the noun that comes <b>after</b> it. Find that noun first, then choose.</p>
+      <div class="rules-grid reveal">
+        <div class="rule"><span class="tag">is · singular</span><h4>One countable thing</h4><p class="note">Use <b>a / an</b> before the noun.</p><div data-speak>There is a bank on the corner.</div><div data-speak>There is an elevator in the building.</div><div data-speak>There's a message for you.</div></div>
+        <div class="rule"><span class="tag">is · uncountable</span><h4>Things you can't count</h4><p class="note">Water, traffic, noise, time, money, information.</p><div data-speak>There is some water in the bottle.</div><div data-speak>There is a lot of traffic today.</div><div data-speak>There isn't any information about it.</div></div>
+        <div class="rule are"><span class="tag">are · plural</span><h4>Two or more things</h4><p class="note">Numbers, <b>some, many, a lot of</b> + plural.</p><div data-speak>There are twenty students in the class.</div><div data-speak>There are some people outside.</div><div data-speak>There are many reasons to learn English.</div></div>
+        <div class="rule tip"><span class="tag">a list</span><h4>The first noun decides</h4><p class="note">In natural English, the verb agrees with the first item.</p><div data-speak>There is a sofa and two chairs.</div><div data-speak>There are two chairs and a sofa.</div></div>
+        <div class="rule tip"><span class="tag">some / any</span><h4>Some in yes, any in no and ?</h4><p class="note">Any is the normal choice in negatives and questions.</p><div data-speak>There are some apples.</div><div data-speak>There aren't any apples.</div><div data-speak>Are there any apples?</div></div>
+        <div class="rule tip"><span class="tag">there's</span><h4>The spoken shortcut</h4><p class="note">There's = there is. Very common in speech. Write <b>there are</b> before plurals.</p><div data-speak>There's a problem with my phone.</div><div data-speak>There's someone at the door.</div></div>
+      </div>
+
+      <h3 class="sub-head reveal">One structure, every tense.</h3><p class="sub-copy reveal">Only the verb <b>be</b> changes. After <b>will, might, must, should</b> it is always <b>be</b> — singular or plural.</p>
+      <div class="ladder reveal">
+        <div class="step-card"><div class="when">Past · había / hubo</div><h4>there was / there were</h4><div data-speak>There was a storm last night.</div><div data-speak>There were five people at the meeting.</div></div>
+        <div class="step-card"><div class="when">Present · hay</div><h4>there is / there are</h4><div data-speak>There is a problem with the printer.</div><div data-speak>There are two messages for you.</div></div>
+        <div class="step-card"><div class="when">Present perfect · ha habido</div><h4>there has been / have been</h4><div data-speak>There has been an accident on the highway.</div><div data-speak>There have been many changes this year.</div></div>
+        <div class="step-card"><div class="when">Future · habrá</div><h4>there will be</h4><div data-speak>There will be a party on Friday.</div><div data-speak>There will be three speakers tomorrow.</div></div>
+        <div class="step-card"><div class="when">Plan / evidence · va a haber</div><h4>there is / are going to be</h4><div data-speak>Look at the sky. There is going to be a storm.</div><div data-speak>There are going to be new rules next month.</div></div>
+        <div class="step-card"><div class="when">Possibility · puede haber</div><h4>there might / must / should be</h4><div data-speak>There might be traffic later.</div><div data-speak>There must be a mistake.</div><div data-speak>There should be a sign here.</div></div>
+      </div>
+
+      <div class="scene reveal" id="sceneLab"><div class="scene-head"><div><div class="eyebrow">Room lab · interactive</div><h3>Describe the room.</h3></div><p>Change the quantities with <b>− / +</b> and watch <b>is</b> become <b>are</b>. Tap a card to hear its sentence. Switch the tense or ask questions.</p></div>
+        <div class="scene-controls"><div class="seg" id="tenseSeg"><button data-t="past">Past · yesterday</button><button data-t="present" class="on">Present · now</button><button data-t="future">Future · tomorrow</button></div><div class="seg" id="modeSeg"><button data-m="statement" class="on">Statement</button><button data-m="question">Question + answer</button></div></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="scene-out" id="sceneOut" aria-live="polite"></div>
+        <div class="scene-actions"><button class="ghost" id="describeAll">▶ Describe the whole room</button><button class="ghost" id="resetRoom">↺ Reset room</button></div>
+      </div>
+
+      <h3 class="sub-head reveal">Mistake clinic.</h3><p class="sub-copy reveal">These are the errors Spanish speakers make most with <i>hay</i>. Read the wrong version, then listen to the correct one and repeat it out loud.</p>
+      <div class="clinic reveal" id="clinic"></div>
+    </div></section>
+
+    <section id="builder"><div class="wrap"><div class="builder reveal"><div class="builder-head"><div><div class="eyebrow">07 · Sentence laboratory</div><h2>Build from coordinates.</h2></div><p>Choose the participant, direction, object distance, time, and item. The sentence changes its grammar to keep every reference natural — then listen and repeat.</p></div>
       <div class="builder-grid"><div class="field"><label for="subject">Participant</label><select id="subject"><option value="I">I</option><option value="you">you</option><option value="we">we</option><option value="they">they</option><option value="she">she</option><option value="he">he</option></select></div><div class="field"><label for="direction">Direction</label><select id="direction"><option value="toward">toward the speaker</option><option value="away">away from the speaker</option></select></div><div class="field"><label for="objectDistance">Object position</label><select id="objectDistance"><option value="near">near the speaker</option><option value="far">far from the speaker</option></select></div><div class="field"><label for="moment">Time</label><select id="moment"><option value="now">now</option><option value="later">later</option><option value="today">today</option><option value="tomorrow">tomorrow</option></select></div><div class="field"><label for="mode">What moves?</label><select id="mode"><option value="person">the person</option><option value="object">the person + an object</option></select></div><div class="field"><label for="thing">Object</label><select id="thing"><option value="book">book</option><option value="package">package</option><option value="chair">chair</option><option value="keys">keys</option><option value="documents">documents</option></select></div></div>
-      <div class="sentence-output" aria-live="polite"><div class="sentence-label">Complete sentence</div><div id="sentence"></div><div class="token-logic" id="tokenLogic"></div></div><p class="builder-tip" id="builderTip"></p>
+      <div class="sentence-output" aria-live="polite"><div class="sentence-label">Complete sentence</div><div id="sentence"></div><div class="out-actions"><button type="button" class="mini" id="bPlay">▶ Listen</button><button type="button" class="mini light" id="bSlow">🐢 Slow</button></div><div class="token-logic" id="tokenLogic"></div></div><p class="builder-tip" id="builderTip"></p>
     </div></div></section>
 
-    <section id="practice"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">07 · Reference check</div><h2>Can you find the center?</h2></div><p>Use position, time, and movement—not translation alone—to select the natural expression.</p></div><div class="practice-shell reveal"><div class="practice-top"><h3>Deictic check</h3><span class="score">Score <b id="score">0</b> / 8</span></div><div id="quiz"></div></div></div></section>
+    <section id="listen"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">08 · Listening lab</div><h2>Train your ear.</h2></div><p>Press play, listen, and choose the sentence you heard. Tiny sounds — <b>is/are, was/were, here/there, this/these</b> — change the meaning.</p></div><div class="practice-shell reveal"><div class="practice-top"><h3>Listening lab</h3><span class="score">Round <b id="lRound">1</b>/10 · Score <b id="lScore">0</b></span></div><div id="listenBox"></div></div></div></section>
+
+    <section id="practice"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">09 · Reference check</div><h2>Can you find the center?</h2></div><p>Use position, time, movement and the noun after <b>there</b> — not translation alone — to select the natural expression. After each answer you will hear the full sentence.</p></div><div class="practice-shell reveal"><div class="practice-top"><h3>Final check</h3><span class="score">Score <b id="score">0</b> / <span id="qTotal">16</span></span></div><div id="quiz"></div></div></div></section>
   </main>
 
-  <footer class="wrap">ProfGermandario · Reference Point · Deictic Expressions · Class 5</footer><a class="wa" href="https://wa.me/573197894038?text=Hi%20Prof.%20Germandario!%20I%27m%20studying%20deictic%20expressions%20and%20want%20more%20information." target="_blank" rel="noopener" aria-label="Contact Prof. Germandario on WhatsApp">● <span>WhatsApp</span></a>
+  <footer class="wrap">ProfGermandario · Reference Point · Deictic Expressions &amp; There is / There are · Step 06</footer>
+
+  <div class="audio-dock" id="audioDock">
+    <div class="dock-panel" id="dockPanel" hidden>
+      <div class="dock-sub">Audio settings</div><div class="dock-title">Always English 🇺🇸 🇬🇧</div>
+      <label for="voiceSel">Voice · English only · ★ clearest on this device</label><select id="voiceSel"><option>Loading voices…</option></select>
+      <label>Accent</label><div class="seg" id="accentSeg"><button data-accent="en-US">US English</button><button data-accent="en-GB">UK English</button></div>
+      <label>Speed</label><div class="seg" id="speedSeg"><button data-slow="0">Natural</button><button data-slow="1">Slow</button></div>
+      <div class="dock-row"><button class="dock-test" id="testVoice">▶ Test voice</button></div>
+      <p class="dock-note" id="voiceNote"></p>
+    </div>
+    <button class="dock-pill" id="dockToggle" aria-expanded="false" aria-controls="dockPanel"><span class="dot-live" id="dockDot"></span>🔊 <span class="lbl" id="dockLabel">English voice</span></button>
+  </div>
+  <a class="wa" href="https://wa.me/573197894038?text=Hi%20Prof.%20Germandario!%20I%27m%20studying%20deictic%20expressions%20and%20there%20is%2Fthere%20are%20and%20want%20more%20information." target="_blank" rel="noopener" aria-label="Contact Prof. Germandario on WhatsApp">● <span>WhatsApp</span></a>
 
   <script>
+  (function(){
+    const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+    const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+    const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+    const sp=(t,cls='')=>`<button type="button" class="say ${cls}" data-say="${esc(t)}" aria-label="Listen: ${esc(t)}">▶</button>`;
+    let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4200)}
+
+    /* ================= AUDIO ENGINE · ALWAYS ENGLISH =================
+       The page never uses the browser's default voice: it only picks voices
+       whose language starts with "en", and every utterance is tagged en-US / en-GB,
+       so a Spanish browser or a Spanish phone still speaks English. */
+    const A={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,accent:store.get('s6_accent','en-US'),slow:store.get('s6_slow',false),voices:[],voice:null,run:0};
+    if(!['en-US','en-GB'].includes(A.accent))A.accent='en-US';
+    const BADV=/(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|princess|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)/i;
+    const normLang=l=>String(l||'').replace('_','-');
+    function vScore(v){const n=v.name,l=normLang(v.lang).toLowerCase();let s=0;if(l===A.accent.toLowerCase())s+=60;else if(/^en-(us|gb)/.test(l))s+=10;else s+=2;if(/natural|neural|online/i.test(n))s+=50;if(/premium|enhanced/i.test(n))s+=45;if(/google/i.test(n))s+=30;if(/(samantha|daniel|serena|kate|arthur|martha|aria|jenny|guy|ava|allison|libby|sonia|ryan|zoe|evan|nathan|susan|emma|brian|andrew)/i.test(n))s+=12;if(BADV.test(n))s-=200;return s}
+    function loadVoices(){if(!A.ok)return false;let all=[];try{all=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))}catch(e){}A.voices=all.sort((a,b)=>vScore(b)-vScore(a));const saved=store.get('s6_voice_'+A.accent,null);A.voice=A.voices.find(v=>v.name===saved)||A.voices[0]||null;renderVoiceUI();return all.length>0}
+    function renderVoiceUI(){const sel=$('#voiceSel');if(!A.voices.length){sel.innerHTML='<option>English · browser default (en-US)</option>';sel.disabled=true}else{sel.disabled=false;sel.innerHTML=A.voices.map((v,i)=>`<option value="${i}">${i===0?'★ ':''}${esc(v.name)} · ${esc(normLang(v.lang))}</option>`).join('');sel.value=String(A.voices.indexOf(A.voice))}
+      $$('#accentSeg button').forEach(b=>b.classList.toggle('on',b.dataset.accent===A.accent));$$('#speedSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.slow==='1')===A.slow));
+      $('#dockLabel').textContent=`${A.accent==='en-GB'?'UK':'US'} English · ${A.slow?'Slow':'Natural'}`;
+      const note=$('#voiceNote'),dot=$('#dockDot');
+      if(!A.ok){note.className='dock-note warn';note.textContent='This browser has no speech engine. Open the page in Chrome, Edge or Safari.';dot.classList.add('warn');return}
+      if(!A.voices.length){note.className='dock-note warn';note.innerHTML='No English voice is installed on this device yet. The page still asks the browser for <b>en-US</b>. To fix it: <b>Android</b> → Settings › Text-to-speech › Google › install English (US). <b>iPhone</b> → Settings › Accessibility › Spoken Content › Voices › English. <b>Windows</b> → Settings › Time &amp; language › Speech › Add voices › English.';dot.classList.add('warn');return}
+      dot.classList.remove('warn');const vl=normLang(A.voice.lang);
+      note.className='dock-note';note.innerHTML=`Speaking with <b>${esc(A.voice.name)}</b> (${esc(vl)}). Your browser or phone can be in Spanish — this page always speaks English.${vl.toLowerCase()!==A.accent.toLowerCase()?` <br>No ${A.accent==='en-GB'?'UK':'US'} voice found here, so the closest English voice is used.`:''} Tip: voices marked “Natural”, “Online”, “Google”, “Enhanced” or “Premium” sound clearest.`}
+    function clearPlaying(){$$('.playing').forEach(b=>b.classList.remove('playing'))}
+    function stopAudio(){A.run++;if(A.ok)try{speechSynthesis.cancel()}catch(e){}clearPlaying()}
+    function say(text,btn,opt={}){
+      if(!A.ok){toast('Audio is not available in this browser. Try Chrome, Edge or Safari.');return}
+      if(!A.voices.length)loadVoices();
+      const list=(Array.isArray(text)?text:[text]).filter(Boolean);if(!list.length)return;
+      stopAudio();const run=A.run;if(btn)btn.classList.add('playing');
+      const rate=opt.rate||(A.slow?.72:.95);
+      const make=t=>{const u=new SpeechSynthesisUtterance(t);if(A.voice){u.voice=A.voice;u.lang=normLang(A.voice.lang)}else u.lang=A.accent;u.rate=rate;u.pitch=1;u.volume=1;return u};
+      let i=0;const next=()=>{if(run!==A.run)return;if(i>=list.length){if(btn)btn.classList.remove('playing');opt.onend&&opt.onend();return}const u=make(list[i++]);let fired=false;const fin=()=>{if(fired)return;fired=true;clearTimeout(safety);setTimeout(next,list.length>1?260:0)};const safety=setTimeout(fin,4000+u.text.length*140/rate);u.onend=fin;u.onerror=fin;try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)};
+      setTimeout(next,60);
+    }
+    if(A.ok){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}let tries=0;const poll=setInterval(()=>{if((A.voices.length&&tries>3)||++tries>25)clearInterval(poll);else loadVoices()},350)}else renderVoiceUI();
+    $('#voiceSel').addEventListener('change',e=>{A.voice=A.voices[+e.target.value]||A.voice;if(A.voice)store.set('s6_voice_'+A.accent,A.voice.name);renderVoiceUI();say('Hello! This is the voice for your English class.')});
+    $$('#accentSeg button').forEach(b=>b.addEventListener('click',()=>{A.accent=b.dataset.accent;store.set('s6_accent',A.accent);loadVoices();say(A.accent==='en-GB'?'This is British English.':'This is American English.')}));
+    $$('#speedSeg button').forEach(b=>b.addEventListener('click',()=>{A.slow=b.dataset.slow==='1';store.set('s6_slow',A.slow);renderVoiceUI();say(A.slow?'This is the slow speed.':'This is the natural speed.')}));
+    $('#testVoice').addEventListener('click',e=>say("There's a café over there. Let's go now!",e.currentTarget));
+    $('#dockToggle').addEventListener('click',()=>{const p=$('#dockPanel');p.hidden=!p.hidden;$('#dockToggle').setAttribute('aria-expanded',String(!p.hidden))});
+    document.addEventListener('click',e=>{const p=$('#dockPanel');if(!p.hidden&&!e.target.closest('#audioDock'))p.hidden=true});
+    document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.preventDefault();say(b.getAttribute('data-say'),b)});
+    function injectSpeak(root=document){root.querySelectorAll('[data-speak]:not(.spk-ready)').forEach(el=>{const t=(el.getAttribute('data-speak')||el.textContent).trim();el.classList.add('spk-ready');el.insertAdjacentHTML('afterbegin',sp(t))})}
+
+    /* ================= WORD DECODER ================= */
     const words=[
-      {word:'here',type:'space · adverb',meaning:'At, in, or toward the speaker’s current place—or the place the speaker treats as the center.',pattern:'be / stay / come + HERE · no “to” before here',examples:[['I live here.','Here identifies the speaker’s current area.'],['Come here, please.','Movement ends at the speaker’s position.'],['Put the box over here.','Over here points more emphatically to this area.']],warning:'Say “Come here,” not “Come to here.”'},
-      {word:'there',type:'space · adverb',meaning:'At, in, or toward a place away from the speaker’s center or a place already identified.',pattern:'be / stay / go + THERE · no “to” before there',examples:[['Your bag is there.','The bag is in the indicated distant place.'],['Go there tomorrow.','Movement ends away from the speaker.'],['She works over there.','Over there emphasizes a visible or known area.']],warning:'“There is/are” can also introduce existence: “There is a café nearby.” That is a different use.'},
-      {word:'near',type:'distance · preposition/adjective/adverb',meaning:'At a short distance from a reference point. The situation determines what counts as short.',pattern:'NEAR + noun · be NEAR · usually not “near to”',examples:[['The station is near my house.','Near directly introduces the reference point.'],['Come near.','Near stands alone as an adverb.'],['The deadline is near.','Near can also describe closeness in time.']],warning:'“Near to” exists, but ordinary English usually prefers “near the station,” not “near to the station.”'},
-      {word:'close',type:'distance · adjective/adverb',meaning:'A short distance away, often suggesting stronger proximity or relationship than “near.”',pattern:'CLOSE TO + noun · come / move CLOSE',examples:[['The café is close to the hotel.','Use to before the reference point.'],['Move closer.','Closer is the comparative form.'],['We are close friends.','Close can describe a strong relationship.']],warning:'For distance, say “close to my house,” not “close my house.” The verb close has a different meaning.'},
-      {word:'far',type:'distance · adjective/adverb',meaning:'At a great distance from the chosen center. The distance may be physical or figurative.',pattern:'FAR FROM + noun · be / travel FAR',examples:[['The airport is far from here.','From introduces the reference point.'],['Do not go too far.','Far stands alone after go.'],['That idea is far from perfect.','Far from can express figurative distance.']],warning:'In affirmative statements, “a long way” may sound more natural: “It is a long way from here.”'},
-      {word:'now',type:'time · adverb',meaning:'At the speaking moment, around the current period, or immediately from this point.',pattern:'present progressive + NOW · right NOW for emphasis',examples:[['I am working now.','The action is active at the speaking moment.'],['We need to leave right now.','Right now adds urgency.'],['Now I understand.','The current state contrasts with the past.']],warning:'Now often selects present progressive for an action in progress, but states use simple present: “I understand now.”'},
-      {word:'later',type:'time · adverb',meaning:'At a time after now or after another time already established. The exact moment is not specified.',pattern:'future / planned action + LATER · LATER + time period',examples:[['I will call you later.','The call happens after now.'],['See you later.','A common farewell pointing to a future meeting.'],['Later that day, it rained.','The reference center is a past day, not now.']],warning:'Later means after a reference time. Lately means recently; they are not interchangeable.'},
-      {word:'this / these',type:'space · demonstrative',meaning:'Points to one thing (this) or multiple things (these) perceived as close to the speaker in space, time, thought, or conversation.',pattern:'THIS + singular noun · THESE + plural noun',examples:[['This book here is mine.','One nearby object.'],['These keys are yours.','Multiple nearby objects.'],['This week is busy.','The current week is psychologically close.']],warning:'This is singular; these is plural. Their pronunciation and verb agreement must change.'},
-      {word:'that / those',type:'space · demonstrative',meaning:'Points to one thing (that) or multiple things (those) perceived as away from the speaker or less immediate.',pattern:'THAT + singular noun · THOSE + plural noun',examples:[['That building there is old.','One distant object.'],['Those chairs are available.','Multiple distant objects.'],['That was a good day.','A past experience is treated as distant.']],warning:'That is singular; those is plural. Do not say “that books.”'},
-      {word:'today / tomorrow',type:'time · calendar deixis',meaning:'Today is the calendar day containing now; tomorrow is the calendar day immediately after it.',pattern:'TODAY = current day · TOMORROW = next day',examples:[['I am busy today.','The statement is anchored to the speaking date.'],['We will meet tomorrow.','The meeting is one calendar day after today.'],['Tomorrow morning is better.','Tomorrow can modify a part of the next day.']],warning:'In reported speech, these may shift: “I will come tomorrow” can become “She said she would come the next day.”'}
+      {word:'here',type:'space · adverb',meaning:'At, in, or toward the speaker’s current place—or the place the speaker treats as the center.',pattern:'be / stay / come + HERE · HERE is / HERE are (presenting) · no “to” before here',examples:[['I live here.','Here identifies the speaker’s current area.'],['Come here, please.','Movement ends at the speaker’s position.'],['Put the box over here.','Over here points more emphatically to this area.'],['Here is your coffee.','Here is / here are presents something you give.'],['Here are the keys.','Plural thing presented → here are.'],['Sign here, please.','Here = this exact point on the page.']],warning:'Say “Come here,” not “Come to here.”'},
+      {word:'there',type:'space · adverb',meaning:'At, in, or toward a place away from the speaker’s center, or a place already mentioned.',pattern:'be / stay / go + THERE · no “to” before there',examples:[['Your bag is there, on the chair.','The bag is in the indicated place.'],['Go there tomorrow.','Movement ends away from the speaker.'],['She works over there.','Over there emphasizes a visible or known area.'],['I was there last year.','There refers to a place already mentioned.'],['Are you there?','On the phone: the speaker cannot see the listener’s place.'],["There's a café over there.",'Two theres: the first = existence, the second = place.']],warning:'“There is / there are” is a different use: it announces existence (hay). See section 06.',link:'#exist'},
+      {word:'over here / over there',say:'over here. over there.',type:'space · emphatic',meaning:'Adds emphasis and usually a gesture: look, this side / that side. Very common in spoken English.',pattern:'OVER HERE = this area (near me) · OVER THERE = that area (away from me)',examples:[["Over here! I'm by the window.",'Calling attention to the speaker’s position.'],['The bathroom is over there, on the left.','Giving directions with a gesture.'],['Can you bring it over here?','Bring + over here: movement toward the speaker.'],['Look over there!','Directing someone’s eyes away from the center.'],['Our office is over there, across the street.','A visible place at some distance.'],['Put your bags over here, please.','A request with a clear destination.']],warning:'“Over” here does not mean “encima.” Over here / over there simply means “this side / that side.”'},
+      {word:'near',type:'distance · preposition/adjective/adverb',meaning:'At a short distance from a reference point. The situation determines what counts as short.',pattern:'NEAR + noun · be NEAR · NEARBY (alone) · usually not “near to”',examples:[['The station is near my house.','Near directly introduces the reference point.'],['Is there a supermarket near here?','Near here = in this area.'],['We live nearby.','Nearby stands alone, without a noun.'],["There's a good restaurant nearby.",'Nearby often ends the sentence.'],["Don't stand too near the edge.",'Near as a preposition of position.'],['The deadline is near.','Near can also describe closeness in time.']],warning:'“Near to” exists, but ordinary English usually prefers “near the station,” not “near to the station.”'},
+      {word:'close',say:'close to',type:'distance · adjective/adverb',meaning:'A short distance away, often suggesting stronger proximity or relationship than “near.”',pattern:'CLOSE TO + noun · come / move CLOSE · CLOSE BY',examples:[['The café is close to the hotel.','Use to before the reference point.'],['Move closer, please.','Closer is the comparative form.'],['My office is very close to the metro.','Very close = really near.'],['We live close by.','Close by stands alone, like nearby.'],['Stay close to me in the crowd.','Close to a person = at your side.'],['We are close friends.','Close can describe a strong relationship.']],warning:'For distance, say “close to my house,” not “close my house.” The adjective close (klohs) and the verb close (klohz) sound different.'},
+      {word:'far',type:'distance · adjective/adverb',meaning:'At a great distance from the chosen center. The distance may be physical or figurative.',pattern:'FAR FROM + noun · How FAR…? · not FAR',examples:[['The airport is far from here.','From introduces the reference point.'],["Don't go too far.",'Far stands alone after go.'],['How far is the beach?','How far asks for distance.'],["It isn't far. You can walk.",'Far is very natural in negatives.'],["It's a long way from here.",'In affirmatives, “a long way” often sounds more natural.'],['That idea is far from perfect.','Far from can express figurative distance.']],warning:'Questions and negatives love “far”: “Is it far?” “It isn’t far.” For affirmatives prefer “It’s a long way.”'},
+      {word:'now',type:'time · adverb',meaning:'At the speaking moment, around the current period, or immediately from this point.',pattern:'present progressive + NOW · right NOW for emphasis',examples:[["I'm working now.",'The action is active at the speaking moment.'],['We need to leave right now.','Right now adds urgency.'],['Now I understand.','The current state contrasts with the past.'],['Where are you now?','Asking for the listener’s current location.'],['She lives in Madrid now.','Now = the current period of life.'],["Not now, please. I'm busy.",'Refusing the current moment.']],warning:'Now often selects present progressive for an action in progress, but states use simple present: “I understand now.”'},
+      {word:'later',type:'time · adverb',meaning:'At a time after now or after another time already established. The exact moment is not specified.',pattern:'future / planned action + LATER · LATER + time period',examples:[["I'll call you later.",'The call happens after now.'],['See you later!','A common farewell pointing to a future meeting.'],["Let's talk about it later.",'Postponing a topic.'],['Can we meet later this afternoon?','Later + a time period.'],['Later that day, it rained.','The reference center is a past day, not now.'],['Two weeks later, she called me.','Later after an amount of time in a story.']],warning:'Later means after a reference time. Lately means recently; they are not interchangeable.'},
+      {word:'ago / in',say:'ago. in.',type:'time · past & future distance',meaning:'Ago measures back from now into the past. In measures forward from now into the future.',pattern:'amount + AGO (past) · IN + amount (future)',examples:[['I arrived two hours ago.','Past: the amount comes before ago.'],['She called five minutes ago.','Simple past + ago.'],['We met ten years ago.','Ago always counts back from now.'],['The meeting starts in twenty minutes.','Future: in + amount.'],["I'll be there in an hour.",'In = after that amount of time from now.'],['How long ago did you move here?','Asking with ago.']],warning:'Spanish “hace dos días” = two days ago. Never say “before two days” or “two days before” for this meaning.'},
+      {word:'this / these',say:'this. these.',type:'space · demonstrative',meaning:'Points to one thing (this) or multiple things (these) perceived as close to the speaker in space, time, thought, or conversation.',pattern:'THIS + singular noun · THESE + plural noun',examples:[['This book here is mine.','One nearby object.'],['These keys are yours.','Multiple nearby objects.'],['This week is busy.','The current week is psychologically close.'],['Is this seat free?','Asking about a seat next to you.'],['These shoes are new.','Plural → these + are.'],['Listen to this!','This = something you are about to say or show.']],warning:'This (short i) is singular; these (long ee) is plural. Their pronunciation and verb agreement must change.'},
+      {word:'that / those',say:'that. those.',type:'space · demonstrative',meaning:'Points to one thing (that) or multiple things (those) perceived as away from the speaker or less immediate.',pattern:'THAT + singular noun · THOSE + plural noun',examples:[['That building over there is old.','One distant object.'],['Those chairs are available.','Multiple distant objects.'],['That was a good day.','A past experience is treated as distant.'],['Who is that man?','A person away from the speaker.'],['Can you pass me that bag?','An object near the listener, not the speaker.'],['Those were the best years of my life.','Distant in time.']],warning:'That is singular; those is plural. Do not say “that books.”'},
+      {word:'today / tomorrow / yesterday',say:'yesterday. today. tomorrow.',type:'time · calendar deixis',meaning:'Today is the calendar day containing now; yesterday is the day before it; tomorrow is the day after it.',pattern:'YESTERDAY = day before · TODAY = current day · TOMORROW = next day',examples:[["I'm busy today.",'Anchored to the speaking date.'],["We'll meet tomorrow.",'One calendar day after today.'],['Tomorrow morning is better.','Tomorrow can modify a part of the next day.'],['I saw her yesterday.','Simple past with yesterday.'],['There was a storm yesterday.','There was + yesterday: past existence.'],['There will be a party tomorrow night.','There will be + tomorrow: future existence.']],warning:'In reported speech, these may shift: “I will come tomorrow” can become “She said she would come the next day.” And say “last night,” not “yesterday night.”'},
+      {word:'there is / there are',say:'there is. there are.',type:'existence · there + be',meaning:'Announces that something exists or is present in a place. It is the English equivalent of hay, había, habrá.',pattern:'THERE IS + singular / uncountable · THERE ARE + plural · IS THERE…? / ARE THERE…?',examples:[['There is a café nearby.','One thing exists in the area.'],['There are three banks on this street.','Plural → are.'],['Is there a problem?','Question: is moves before there.'],["There aren't any taxis right now.",'Negative plural + any.'],['There was a lot of traffic yesterday.','Past: was / were.'],['There will be a meeting tomorrow.','Future: will be (never will is).']],warning:'Spanish “hay” is never “have” or “it has” in English: “There is a café,” not “Have a café.”',link:'#exist'}
     ];
-    const list=document.querySelector('#wordList'),detail=document.querySelector('#wordDetail');
+    const list=$('#wordList'),detail=$('#wordDetail');
     words.forEach((x,i)=>{const b=document.createElement('button');b.className='word-btn'+(i===0?' on':'');b.innerHTML=`${x.word}<span>${x.type.split(' · ')[0]}</span>`;b.addEventListener('click',()=>showWord(i,b));list.appendChild(b)});
-    function showWord(i,b){const x=words[i];document.querySelectorAll('.word-btn').forEach(y=>y.classList.remove('on'));(b||document.querySelectorAll('.word-btn')[i]).classList.add('on');detail.innerHTML=`<span class="kind">${x.type}</span><h3>${x.word}</h3><p class="meaning">${x.meaning}</p><div class="pattern">${x.pattern}</div><div class="example-list">${x.examples.map(e=>`<div class="example"><p>${e[0]}</p><small>${e[1]}</small></div>`).join('')}</div><div class="warning"><b>Watch:</b> ${x.warning}</div>`}
+    function showWord(i,b){const x=words[i];$$('.word-btn').forEach(y=>y.classList.remove('on'));(b||$$('.word-btn')[i]).classList.add('on');
+      detail.innerHTML=`<span class="kind">${x.type}</span><div class="word-title"><h3>${x.word}</h3>${sp(x.say||x.word,'big')}</div><p class="meaning">${x.meaning}</p><div class="pattern">${x.pattern}</div><div class="example-list">${x.examples.map(e=>`<div class="example">${sp(e[0])}<div><p>${esc(e[0])}</p><small>${e[1]}</small></div></div>`).join('')}</div><button type="button" class="play-all" id="playAll">▶ Play all examples</button><div class="warning"><b>Watch:</b> ${x.warning}</div>${x.link?`<a class="word-link" href="${x.link}">Go to the full there is / there are lesson →</a>`:''}`;
+      $('#playAll').addEventListener('click',e=>say(x.examples.map(e=>e[0]),e.currentTarget))}
     showWord(0);
 
-    const controls=['subject','direction','objectDistance','moment','mode','thing'].map(id=>document.querySelector('#'+id));
-    function conjugate(subject,base){if(subject==='I')return base==='be'?'am':base;if(subject==='you'||subject==='we'||subject==='they')return base==='be'?'are':base;return base==='be'?'is':base+'s'}
-    function buildSentence(){const [s,d,od,t,m,thing]=controls.map(x=>x.value),toward=d==='toward',near=od==='near',plural=['keys','documents'].includes(thing);controls[2].disabled=m==='person';controls[5].disabled=m==='person';let sentence,place=toward?'here':'there',demonstrative=near?(plural?'these':'this'):(plural?'those':'that'),motion=toward?'come':'go';
-      if(m==='person'){if(t==='now')sentence=`${s} ${conjugate(s,'be')} ${motion}ing ${place} now.`;else sentence=`${s} will ${motion} ${place} ${t}.`}
-      else{motion=toward?'bring':'take';if(t==='now')sentence=`${s} ${conjugate(s,'be')} ${motion==='bring'?'bringing':'taking'} ${demonstrative} ${thing} ${place} now.`;else sentence=`${s} will ${motion} ${demonstrative} ${thing} ${place} ${t}.`}
-      sentence=sentence.charAt(0).toUpperCase()+sentence.slice(1);document.querySelector('#sentence').textContent=sentence;document.querySelector('#tokenLogic').innerHTML=`<span class="token">${s} · participant</span><span class="token motion">${motion} · ${toward?'toward':'away'}</span>${m==='object'?`<span class="token space">${demonstrative} · object ${near?'near':'far'}</span>`:''}<span class="token space">${place} · destination</span><span class="token time">${t} · time</span>`;document.querySelector('#builderTip').innerHTML=`<b>Why it works:</b> ${motion[0].toUpperCase()+motion.slice(1)} expresses movement ${toward?'toward':'away from'} the speaker’s center; <b>${place}</b> identifies the destination, and <b>${t}</b> locates the event in time.`}
-    controls.forEach(c=>c.addEventListener('change',buildSentence));buildSentence();
+    /* ================= ROOM LAB · THERE IS / THERE ARE ================= */
+    const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+    const ROOM0=[
+      {emoji:'🛋️',s:'sofa',p:'sofas',place:'in the living room',n:1,max:3},
+      {emoji:'🪑',s:'chair',p:'chairs',place:'around the table',n:4,max:8},
+      {emoji:'📚',s:'book',p:'books',place:'on the shelf',n:3,max:10},
+      {emoji:'💡',s:'lamp',p:'lamps',place:'next to the sofa',n:1,max:4},
+      {emoji:'🪴',s:'plant',p:'plants',place:'by the window',n:2,max:6},
+      {emoji:'🐈',s:'cat',p:'cats',place:'under the table',n:0,max:3},
+      {emoji:'🪟',s:'window',p:'windows',place:'in the room',n:2,max:5},
+      {emoji:'☂️',s:'umbrella',p:'umbrellas',a:'an',place:'behind the door',n:1,max:3},
+      {emoji:'☕',mass:'coffee',place:'in the cup',n:1,max:1},
+      {emoji:'💧',mass:'water',place:'in the bottle',n:0,max:1}
+    ];
+    let room=ROOM0.map(x=>({...x})),tense='present',smode='statement',sel=0;
+    const TN={
+      past:{is:'was',are:'were',isnt:"wasn't",arent:"weren't",tm:' yesterday',qis:'Was there',qare:'Were there',hm:'were there',hmu:'was there',y:'was',n:"wasn't",yp:'were',np:"weren't"},
+      present:{is:'is',are:'are',isnt:"isn't",arent:"aren't",tm:'',qis:'Is there',qare:'Are there',hm:'are there',hmu:'is there',y:'is',n:"isn't",yp:'are',np:"aren't"},
+      future:{is:'will be',are:'will be',isnt:"won't be",arent:"won't be",tm:' tomorrow',qis:'Will there be',qare:'Will there be',hm:'will there be',hmu:'will there be',y:'will',n:"won't",yp:'will',np:"won't"}
+    };
+    function lines(it){const t=TN[tense],n=it.n,pl=it.place,tm=t.tm,out=[];let why='';
+      if(smode==='statement'){
+        if(it.mass){if(n){out.push([`There ${t.is} some ${it.mass} ${pl}${tm}.`]);if(tense==='present')out.push([`There's some ${it.mass} ${pl}.`,'alt']);why=`${it.mass[0].toUpperCase()+it.mass.slice(1)} is uncountable → <b>${t.is}</b> + some.`}else{out.push([`There ${t.isnt} any ${it.mass} ${pl}${tm}.`]);out.push([`There ${t.is} no ${it.mass} ${pl}${tm}.`,'alt']);why=`Uncountable + negative → <b>${t.isnt} any</b> or <b>${t.is} no</b>.`}}
+        else if(n===0){out.push([`There ${t.arent} any ${it.p} ${pl}${tm}.`]);out.push([`There ${t.are} no ${it.p} ${pl}${tm}.`,'alt']);why=`Zero → plural noun: <b>${t.arent} any ${it.p}</b> or <b>${t.are} no ${it.p}</b>.`}
+        else if(n===1){out.push([`There ${t.is} ${it.a||'a'} ${it.s} ${pl}${tm}.`]);if(tense==='present')out.push([`There's ${it.a||'a'} ${it.s} ${pl}.`,'alt']);why=`One ${it.s} → singular → <b>${t.is}</b> + ${it.a||'a'}.`}
+        else{out.push([`There ${t.are} ${NUM[n]} ${it.p} ${pl}${tm}.`]);why=`${NUM[n][0].toUpperCase()+NUM[n].slice(1)} ${it.p} → plural → <b>${t.are}</b>.`}
+        if(tense==='future')why+=' After <b>will</b> it is always <b>be</b>.';
+      }else{
+        if(it.mass){out.push([`${t.qis} any ${it.mass} ${pl}${tm}?`]);out.push([n?`Yes, there ${t.y}.`:`No, there ${t.n}.`,'alt']);out.push([`How much ${it.mass} ${t.hmu} ${pl}${tm}?`]);out.push([n?`There ${t.is} a little.`:`There ${t.isnt} any.`,'alt']);why='Uncountable → <b>How much…?</b> and <b>any</b> in questions.'}
+        else{out.push([`${t.qis} ${it.a||'a'} ${it.s} ${pl}${tm}?`]);out.push([n===0?`No, there ${t.n}.`:n===1?`Yes, there ${t.y}.`:`Yes. Actually, there ${t.are} ${NUM[n]}.`,'alt']);out.push([`How many ${it.p} ${t.hm} ${pl}${tm}?`]);out.push([n===0?`There ${t.arent} any.`:n===1?`There ${t.is} one.`:`There ${t.are} ${NUM[n]}.`,'alt']);why='Questions put the verb first: <b>'+t.qis+'…?</b> Countable → <b>How many…?</b>'}
+      }return{out,why}}
+    const hl=s=>esc(s).replace(/\b(will be|won't be|isn't|aren't|wasn't|weren't|There's|is|are|was|were|Is|Are|Was|Were|Will|will|won't)\b/g,'<span class="v">$1</span>');
+    function renderTiles(){$('#tiles').innerHTML=room.map((it,i)=>`<div class="tile ${it.n===0?'zero':''} ${i===sel?'on':''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(it.mass||it.s)}"><div class="em">${it.emoji}</div><div class="nm">${esc(it.mass||(it.n===1?it.s:it.p))}</div><div class="stepper"><button type="button" data-d="-1" aria-label="less">−</button><b>${it.mass?(it.n?'✓':'0'):it.n}</b><button type="button" data-d="1" aria-label="more">+</button></div></div>`).join('')}
+    function renderOut(){const it=room[sel],{out,why}=lines(it);$('#sceneOut').innerHTML=`<div class="lbl">${it.emoji} ${esc(it.mass||(it.n===1?it.s:it.p))} · ${tense} · ${smode==='statement'?'statement':'question + answer'}</div>${out.map(([s,c])=>`<div class="line ${c||''}">${sp(s)}<span>${hl(s)}</span></div>`).join('')}<p class="scene-why">${why}</p>`;return out}
+    $('#tiles').addEventListener('click',e=>{const tile=e.target.closest('.tile');if(!tile)return;const i=+tile.dataset.i,d=e.target.closest('[data-d]');sel=i;if(d){const it=room[i];it.n=Math.max(0,Math.min(it.max,it.n+(+d.dataset.d)));renderTiles();renderOut();return}renderTiles();const out=renderOut();say(out.map(o=>o[0]).filter((_,k)=>smode==='question'||k===0),$$('#sceneOut .say')[0])});
+    $('#tiles').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tile')){e.preventDefault();e.target.click()}});
+    $$('#tenseSeg button').forEach(b=>b.addEventListener('click',()=>{tense=b.dataset.t;$$('#tenseSeg button').forEach(x=>x.classList.toggle('on',x===b));renderOut()}));
+    $$('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{smode=b.dataset.m;$$('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));renderOut()}));
+    $('#describeAll').addEventListener('click',e=>{const keep=smode;smode='statement';const all=room.map(it=>lines(it).out[0][0]);smode=keep;say(all,e.currentTarget)});
+    $('#resetRoom').addEventListener('click',()=>{room=ROOM0.map(x=>({...x}));sel=0;renderTiles();renderOut()});
+    renderTiles();renderOut();
 
-    const questions=[
-      {q:'The speaker wants you to move toward them. “Please come ___.”',a:['there','here','far','later'],c:1,e:'Here identifies the speaker’s current place.'},
-      {q:'The airport is a great distance ___ the city center.',a:['far the','far from','close','near to from'],c:1,e:'Use far from before the reference point.'},
-      {q:'The café is ___ my hotel.',a:['close to','close','here to','far to'],c:0,e:'Close needs to before a noun reference point.'},
-      {q:'I cannot talk now. I will call you ___.',a:['here','near','later','this'],c:2,e:'Later points to an unspecified time after now.'},
-      {q:'The keys are beside the speaker. “___ keys are mine.”',a:['That','Those','This','These'],c:3,e:'These points to multiple nearby objects.'},
-      {q:'Move the package away from the speaker. “Please ___ it there.”',a:['bring','come','take','near'],c:2,e:'Take normally moves an object away from the center.'},
-      {q:'Which sentence is natural?',a:['Go to there.','Come to here.','Go there.','Go in there to.'],c:2,e:'Here and there normally do not take the preposition to.'},
-      {q:'The station is a short distance away. “The station is ___.”',a:['nearby','far from','later','that'],c:0,e:'Nearby can stand alone without an object.'}
-    ];let qi=0,score=0,locked=false;const quiz=document.querySelector('#quiz');
-    function drawQuiz(){locked=false;const x=questions[qi];quiz.innerHTML=`<div class="question">${qi+1}. ${x.q}</div><div class="answers">${x.a.map((a,i)=>`<button class="answer" data-i="${i}">${a}</button>`).join('')}</div><div class="feedback" id="feedback">Choose the expression that matches the reference point.</div><button class="next" id="next">${qi===questions.length-1?'See result':'Next →'}</button>`;document.querySelectorAll('.answer').forEach(b=>b.addEventListener('click',answer));document.querySelector('#next').addEventListener('click',next)}
-    function answer(e){if(locked)return;locked=true;const n=+e.currentTarget.dataset.i,c=questions[qi].c;document.querySelectorAll('.answer').forEach((b,i)=>{b.disabled=true;if(i===c)b.classList.add('correct');if(i===n&&i!==c)b.classList.add('wrong')});if(n===c)score++;document.querySelector('#score').textContent=score;document.querySelector('#feedback').innerHTML=`<b>${n===c?'Correct.':'Not quite.'}</b> ${questions[qi].e}`;document.querySelector('#next').classList.add('show')}
-    function next(){qi++;if(qi<questions.length)drawQuiz();else{quiz.innerHTML=`<div class="result"><b>${score}/8</b><h3 class="display">${score>=7?'Reference decoded.':score>=5?'Good progress—review the contrasts.':'Return to the center and try again.'}</h3><button class="btn btn-primary" id="restart">Try again ↺</button></div>`;document.querySelector('#restart').addEventListener('click',()=>{qi=0;score=0;document.querySelector('#score').textContent=0;drawQuiz()})}}
-    drawQuiz();
-    const revealObserver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('seen')}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>revealObserver.observe(e));const sections=[...document.querySelectorAll('header[id],section[id]')],links=[...document.querySelectorAll('.nav-shell a')];const navObserver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-20% 0px -70%'});sections.forEach(s=>navObserver.observe(s));
+    /* ================= MISTAKE CLINIC ================= */
+    const fixes=[
+      ['There have a café near here.','There is a café near here.','Hay ≠ have. Existence uses there is / there are.'],
+      ['Have many people in the class.','There are many people in the class.','English needs a subject: start with there.'],
+      ['Is a problem with my phone.','There is a problem with my phone.','Don’t drop there. “Is a problem” is not a sentence.'],
+      ['There is three windows in my room.','There are three windows in my room.','Three windows = plural → are.'],
+      ['There are much traffic today.','There is a lot of traffic today.','Traffic is uncountable → is. In affirmatives use a lot of.'],
+      ['Are there any milk?','Is there any milk?','Milk is uncountable → is there.'],
+      ['There was many cars yesterday.','There were many cars yesterday.','Past + plural → were.'],
+      ['There is a pharmacy near here?','Is there a pharmacy near here?','Questions invert: Is there…?'],
+      ['There will are two meetings.','There will be two meetings.','After will → always be.'],
+      ['In my city it has a big park.','In my city there is a big park.','Existence in a place → there is, not it has.'],
+      ['Go to there and come to here.','Go there and come here.','Here and there take no “to.”'],
+      ['I arrived before two days.','I arrived two days ago.','Hace dos días = two days ago.']
+    ];
+    $('#clinic').innerHTML=fixes.map(f=>`<div class="fix"><p class="wrong"><i>✗</i><span>${esc(f[0])}</span></p><div class="right" data-speak="${esc(f[1])}"><span>${esc(f[1])}</span></div><small>${f[2]}</small></div>`).join('');
+
+    /* ================= BUILDER ================= */
+    const controls=['subject','direction','objectDistance','moment','mode','thing'].map(id=>$('#'+id));
+    const ING={come:'coming',go:'going',bring:'bringing',take:'taking'};
+    function conjugate(subject,base){if(subject==='I')return base==='be'?'am':base;if(subject==='you'||subject==='we'||subject==='they')return base==='be'?'are':base;return base==='be'?'is':base+'s'}
+    function buildSentence(){const [s,d,od,t,m,thing]=controls.map(x=>x.value),toward=d==='toward',near=od==='near',plural=['keys','documents'].includes(thing);controls[2].disabled=m==='person';controls[5].disabled=m==='person';let sentence,place=toward?'here':'there',demonstrative=near?(plural?'these':'this'):(plural?'those':'that'),motion=m==='person'?(toward?'come':'go'):(toward?'bring':'take');
+      if(m==='person'){if(t==='now')sentence=`${s} ${conjugate(s,'be')} ${ING[motion]} ${place} now.`;else sentence=`${s} will ${motion} ${place} ${t}.`}
+      else{if(t==='now')sentence=`${s} ${conjugate(s,'be')} ${ING[motion]} ${demonstrative} ${thing} ${place} now.`;else sentence=`${s} will ${motion} ${demonstrative} ${thing} ${place} ${t}.`}
+      sentence=sentence.charAt(0).toUpperCase()+sentence.slice(1);$('#sentence').textContent=sentence;$('#tokenLogic').innerHTML=`<span class="token">${s} · participant</span><span class="token motion">${motion} · ${toward?'toward':'away'}</span>${m==='object'?`<span class="token space">${demonstrative} · object ${near?'near':'far'}</span>`:''}<span class="token space">${place} · destination</span><span class="token time">${t} · time</span>`;$('#builderTip').innerHTML=`<b>Why it works:</b> ${motion[0].toUpperCase()+motion.slice(1)} expresses movement ${toward?'toward':'away from'} the speaker’s center; <b>${place}</b> identifies the destination, and <b>${t}</b> locates the event in time.`}
+    controls.forEach(c=>c.addEventListener('change',buildSentence));buildSentence();
+    $('#bPlay').addEventListener('click',e=>say($('#sentence').textContent,e.currentTarget,{rate:.95}));
+    $('#bSlow').addEventListener('click',e=>say($('#sentence').textContent,e.currentTarget,{rate:.62}));
+
+    /* ================= LISTENING LAB ================= */
+    const LBANK=[
+      ['There is a bank near here.','There are banks near here.','There was a bank near here.'],
+      ['Is there a pharmacy nearby?','Are there pharmacies nearby?','Was there a pharmacy nearby?'],
+      ['There are two cafés over there.','There were two cafés over there.','There are two cafés over here.'],
+      ['Come here now.','Go there now.','Come here later.'],
+      ["There isn't any milk.","There aren't any eggs.","There wasn't any milk."],
+      ['Bring this chair here.','Take that chair there.','Bring that chair here.'],
+      ['These keys are mine.','Those keys are mine.','This key is mine.'],
+      ['There will be a meeting tomorrow.','There was a meeting yesterday.','There is a meeting today.'],
+      ['How many people are there?','How many people were there?','How much water is there?'],
+      ['I will call you later.','I called you earlier.','I will call you now.'],
+      ['There have been three calls today.','There has been a call today.','There were three calls today.'],
+      ['The station is near my house.','The station is far from my house.','The station is close to my house.']
+    ];
+    let L={items:[],i:0,score:0,locked:false,target:''};
+    function startListen(){L={items:shuffle(LBANK).slice(0,10),i:0,score:0,locked:false,target:''};$('#lScore').textContent=0;drawListen()}
+    function drawListen(){L.locked=false;const set=L.items[L.i];L.target=set[Math.floor(Math.random()*set.length)];L.opts=shuffle(set);$('#lRound').textContent=L.i+1;
+      $('#listenBox').innerHTML=`<div class="listen-stage"><button type="button" class="big-play" id="lPlay" aria-label="Play the sentence">▶</button><div><button type="button" class="mini light" id="lSlow">🐢 Play slowly</button><p class="listen-help">Listen as many times as you need. Then choose the sentence you heard.</p></div></div><div class="listen-options">${L.opts.map((o,k)=>`<button class="answer" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="feedback" id="lFeed">Press ▶ to hear the sentence.</div><button class="next" id="lNext">${L.i===L.items.length-1?'See result':'Next round →'}</button>`;
+      $('#lPlay').addEventListener('click',e=>say(L.target,e.currentTarget));$('#lSlow').addEventListener('click',e=>say(L.target,e.currentTarget,{rate:.6}));
+      $$('#listenBox .answer').forEach(b=>b.addEventListener('click',()=>{if(L.locked)return;L.locked=true;const pick=L.opts[+b.dataset.k],ok=pick===L.target;$$('#listenBox .answer').forEach(x=>{x.disabled=true;if(L.opts[+x.dataset.k]===L.target)x.classList.add('correct')});if(!ok)b.classList.add('wrong');if(ok)L.score++;$('#lScore').textContent=L.score;$('#lFeed').innerHTML=`<b>${ok?'Correct — great ear!':'Not quite.'}</b> You heard: “${esc(L.target)}” ${sp(L.target)}`;$('#lNext').classList.add('show')}));
+      $('#lNext').addEventListener('click',()=>{L.i++;if(L.i<L.items.length)drawListen();else{$('#listenBox').innerHTML=`<div class="result"><b>${L.score}/10</b><h3 class="display">${L.score>=9?'Excellent ear.':L.score>=6?'Good listening — try again on Slow, then Natural.':'Use the Slow button and repeat each sentence aloud.'}</h3><button class="btn btn-primary" id="lAgain">New rounds ↺</button></div>`;$('#lAgain').addEventListener('click',startListen)}})}
+    startListen();
+
+    /* ================= FINAL QUIZ ================= */
+    const QBANK=[
+      {q:'The speaker wants you to move toward them. “Please come ___.”',a:['there','here','far','later'],c:1,e:'Here identifies the speaker’s current place.',s:'Please come here.'},
+      {q:'The airport is a great distance ___ the city center.',a:['far the','far from','close','near to from'],c:1,e:'Use far from before the reference point.',s:'The airport is far from the city center.'},
+      {q:'The café is ___ my hotel.',a:['close to','close','here to','far to'],c:0,e:'Close needs to before a noun reference point.',s:'The café is close to my hotel.'},
+      {q:'I cannot talk now. I will call you ___.',a:['here','near','later','this'],c:2,e:'Later points to an unspecified time after now.',s:'I cannot talk now. I will call you later.'},
+      {q:'The keys are beside the speaker. “___ keys are mine.”',a:['That','Those','This','These'],c:3,e:'These points to multiple nearby objects.',s:'These keys are mine.'},
+      {q:'Move the package away from the speaker. “Please ___ it there.”',a:['bring','come','take','near'],c:2,e:'Take normally moves an object away from the center.',s:'Please take it there.'},
+      {q:'Which sentence is natural?',a:['Go to there.','Come to here.','Go there.','Go in there to.'],c:2,e:'Here and there normally do not take the preposition to.',s:'Go there.'},
+      {q:'The station is a short distance away. “The station is ___.”',a:['nearby','far from','later','that'],c:0,e:'Nearby can stand alone without an object.',s:'The station is nearby.'},
+      {q:'I arrived in Bogotá three days ___.',a:['before','ago','in','later'],c:1,e:'Amount of past time + ago.',s:'I arrived in Bogotá three days ago.'},
+      {q:'___ a pharmacy near here? I need some medicine.',a:['Is there','Are there','Has','There is'],c:0,e:'One pharmacy → Is there…? Questions put the verb first.',s:'Is there a pharmacy near here? I need some medicine.'},
+      {q:'In my city ___ many beautiful parks.',a:['has','there is','there are','have'],c:2,e:'Many parks = plural → there are. Hay ≠ has / have.',s:'In my city there are many beautiful parks.'},
+      {q:'There ___ much traffic this morning, so I arrived early.',a:["weren't","wasn't","aren't","isn't any"],c:1,e:'Traffic is uncountable; this morning is past → wasn’t.',s:"There wasn't much traffic this morning, so I arrived early."},
+      {q:'Look! There’s a taxi over ___.',a:['here to','there','to there','near'],c:1,e:'Two theres: existence (there’s) + place (over there).',s:"Look! There's a taxi over there."},
+      {q:'How many students ___ in your class?',a:['is there','are there','there are','have'],c:1,e:'How many + plural → are there?',s:'How many students are there in your class?'},
+      {q:'Tomorrow there ___ a big meeting at the office.',a:['will be','will is','are going','is will'],c:0,e:'Future: there will be. After will → be.',s:'Tomorrow there will be a big meeting at the office.'},
+      {q:'There ___ a sofa and two chairs in the living room.',a:['is','are','be','has'],c:0,e:'In a list, the first noun decides: a sofa → is.',s:'There is a sofa and two chairs in the living room.'}
+    ];
+    let questions=[],qi=0,score=0,locked=false;const quiz=$('#quiz');$('#qTotal').textContent=QBANK.length;
+    function startQuiz(){questions=shuffle(QBANK);qi=0;score=0;$('#score').textContent=0;drawQuiz()}
+    function drawQuiz(){locked=false;const x=questions[qi];quiz.innerHTML=`<div class="question">${qi+1}. ${x.q}</div><div class="answers">${x.a.map((a,i)=>`<button class="answer" data-i="${i}">${esc(a)}</button>`).join('')}</div><div class="feedback" id="feedback">Choose the expression that matches the reference point.</div><button class="next" id="next">${qi===questions.length-1?'See result':'Next →'}</button>`;$$('#quiz .answer').forEach(b=>b.addEventListener('click',answer));$('#next').addEventListener('click',next)}
+    function answer(e){if(locked)return;locked=true;const x=questions[qi],n=+e.currentTarget.dataset.i,c=x.c;$$('#quiz .answer').forEach((b,i)=>{b.disabled=true;if(i===c)b.classList.add('correct');if(i===n&&i!==c)b.classList.add('wrong')});if(n===c)score++;$('#score').textContent=score;$('#feedback').innerHTML=`<b>${n===c?'Correct.':'Not quite.'}</b> ${x.e}<br><span style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:700">${sp(x.s)} ${esc(x.s)}</span>`;$('#next').classList.add('show');say(x.s,$('#feedback .say'))}
+    function next(){qi++;if(qi<questions.length)drawQuiz();else{const tot=questions.length,p=score/tot;quiz.innerHTML=`<div class="result"><b>${score}/${tot}</b><h3 class="display">${p>=.88?'Reference decoded.':p>=.6?'Good progress — review the contrasts and the room lab.':'Return to the center and try again.'}</h3><button class="btn btn-primary" id="restart">Try again ↺</button></div>`;$('#restart').addEventListener('click',startQuiz)}}
+    startQuiz();
+
+    injectSpeak();
+    const revealObserver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('seen')}),{threshold:.08});$$('.reveal').forEach(e=>revealObserver.observe(e));const sections=[...document.querySelectorAll('header[id],section[id]')],links=[...document.querySelectorAll('.nav-shell a')];const navObserver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-20% 0px -70%'});sections.forEach(s=>navObserver.observe(s));
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()});
+  })();
   </script>
 </body>
 </html>
