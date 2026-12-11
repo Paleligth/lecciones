@@ -1,991 +1,438 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>The Word Vault — Lección 6 · ProfGermandario</title>
-<meta name="theme-color" content="#1A1730">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --lienzo:#FCF8F3; --nube:#F2ECE2; --tinta:#1A1730; --tintasoft:#3A3552; --bruma:#76718A;
-    --coral:#FF5A3C; --coraldeep:#E8482C; --menta:#15B79E; --mentadeep:#0E8C79; --ambar:#FFB627;
-    --paper:#F6F1FF; --violet:#7C5CFF; --ok:#15B79E; --err:#D64545;
-    --linea:rgba(26,23,48,0.10); --linea-soft:rgba(26,23,48,0.06);
-  }
-  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-  body{ background:var(--lienzo); color:var(--tinta); font-family:'Figtree',system-ui,sans-serif; min-height:100vh;
-    overflow-x:hidden; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; padding-bottom:92px; }
-  body::before{ content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
-    background:radial-gradient(60% 45% at 12% 0%, rgba(255,90,60,0.06), transparent 60%),
-               radial-gradient(55% 55% at 100% 100%, rgba(124,92,255,0.07), transparent 60%); }
-  .shell{ width:100%; max-width:720px; margin:0 auto; padding:0 18px; position:relative; z-index:10; }
-
-  header{ text-align:center; padding:30px 0 6px; }
-  .eyebrow{ font-family:'DM Mono',monospace; font-size:0.68rem; letter-spacing:0.26em; text-transform:uppercase;
-    color:var(--coral); display:inline-flex; align-items:center; gap:10px; }
-  .eyebrow::before{ content:''; width:24px; height:2px; background:var(--coral); border-radius:2px; }
-  header h1{ font-family:'Fraunces',serif; font-weight:900; font-size:clamp(2.1rem,6.5vw,3rem); line-height:1.02;
-    letter-spacing:-0.02em; margin:14px 0 2px;
-    background:linear-gradient(120deg,var(--coral) 38%, var(--violet)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-  header .sub{ color:var(--tintasoft); font-size:0.96rem; max-width:440px; margin:0 auto; }
-  .wave{ display:flex; align-items:flex-end; gap:4px; height:28px; justify-content:center; margin:13px 0; }
-  .wave i{ display:block; width:4px; border-radius:4px; transform-origin:bottom;
-    background:linear-gradient(to top,var(--menta),var(--coral) 60%,var(--ambar)); animation:vox 1.3s ease-in-out infinite; }
-  @keyframes vox{0%,100%{transform:scaleY(.25);}50%{transform:scaleY(1);}}
-
-  .row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-  .modebar{ margin:18px 0 0; }
-  .chip{ padding:9px 16px; border-radius:999px; border:1.5px solid var(--linea); background:transparent; color:var(--tintasoft);
-    font-family:'Figtree',sans-serif; font-size:0.84rem; font-weight:600; cursor:pointer; transition:all .2s; touch-action:manipulation; }
-  .chip:hover{ border-color:var(--coral); color:var(--coral); }
-  .chip.active{ background:var(--tinta); color:var(--paper); border-color:var(--tinta); }
-  .posbar{ margin:10px 0 0; }
-  .poschip{ padding:6px 14px; border-radius:999px; border:1.5px solid var(--linea); background:transparent; color:var(--tintasoft);
-    font-family:'DM Mono',monospace; font-size:0.68rem; letter-spacing:0.06em; cursor:pointer; transition:all .2s; touch-action:manipulation; }
-  .poschip.active{ background:var(--coral); border-color:var(--coral); color:#fff; }
-
-  .hint{ text-align:center; font-size:0.84rem; color:var(--bruma); margin:18px 0; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
-  .hint b{ color:var(--coral); }
-  .counter{ font-family:'DM Mono',monospace; font-size:0.62rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--bruma); text-align:center; margin-bottom:14px; }
-
-  .spk{ flex-shrink:0; width:34px; height:34px; border-radius:999px; border:none; background:rgba(21,183,158,0.14); color:var(--mentadeep);
-    cursor:pointer; font-size:0.95rem; display:inline-flex; align-items:center; justify-content:center; transition:background .2s, transform .15s; touch-action:manipulation; }
-  .spk:hover{ background:rgba(21,183,158,0.24); } .spk:active{ transform:scale(.92); }
-  .spk.lg{ width:48px; height:48px; font-size:1.3rem; }
-
-  /* SEARCH + EXPLORE GRID */
-  .search{ width:100%; max-width:340px; margin:0 auto 16px; display:block; padding:12px 18px; border-radius:999px;
-    border:1.5px solid var(--linea); background:#fff; font-family:'Figtree',sans-serif; font-size:0.95rem; color:var(--tinta); outline:none; }
-  .search:focus{ border-color:var(--coral); }
-  .wgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
-  .wcard{ background:#fff; border:1px solid var(--linea-soft); border-left:3px solid var(--coral); border-radius:12px; padding:11px 13px;
-    cursor:pointer; transition:transform .15s, box-shadow .2s; box-shadow:0 4px 12px rgba(26,23,48,0.04); }
-  .wcard:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(26,23,48,0.10); }
-  .wcard.verb{ border-left-color:var(--coral); } .wcard.adj{ border-left-color:var(--violet); } .wcard.neutral{ border-left-color:var(--menta); }
-  .wcard .top{ display:flex; align-items:center; justify-content:space-between; gap:6px; }
-  .wcard .w{ font-family:'Fraunces',serif; font-weight:700; font-size:1.15rem; color:var(--tinta); }
-  .wcard .ipa{ font-family:'DM Mono',monospace; font-size:0.7rem; color:var(--bruma); margin-top:2px; }
-  .wcard .es{ font-size:0.86rem; color:var(--tintasoft); margin-top:3px; }
-  .wcard .spk{ width:28px; height:28px; font-size:0.8rem; }
-
-  /* STAT BAR */
-  .stat-bar{ display:flex; background:#fff; border:1px solid var(--linea); border-radius:14px; overflow:hidden; margin-bottom:12px; box-shadow:0 8px 24px rgba(26,23,48,0.06); }
-  .stat{ flex:1; padding:11px 6px; text-align:center; border-right:1px solid var(--linea-soft); }
-  .stat:last-child{ border-right:none; }
-  .stat-value{ font-family:'Fraunces',serif; font-weight:900; font-size:1.4rem; color:var(--coral); line-height:1; }
-  .stat-value.green{ color:var(--mentadeep); } .stat-value.red{ color:var(--err); }
-  .stat-label{ font-family:'DM Mono',monospace; font-size:0.58rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--bruma); margin-top:5px; }
-  .lives{ text-align:center; font-size:1rem; margin-bottom:12px; letter-spacing:2px; }
-
-  /* TIMER BAR */
-  .timer-track{ height:6px; background:var(--nube); border-radius:999px; overflow:hidden; margin-bottom:16px; }
-  .timer-fill{ height:100%; background:linear-gradient(90deg,var(--coral),var(--ambar)); border-radius:999px; width:100%; }
-
-  /* FOCAL (prompt / board container) */
-  .focal{ border-radius:20px; color:var(--paper); padding:30px 22px; text-align:center;
-    background:radial-gradient(120% 130% at 0% 0%, #2A2348 0%, #1A1730 70%); box-shadow:0 18px 48px rgba(26,23,48,0.18); margin-bottom:16px; }
-  .prompt-word{ font-family:'Fraunces',serif; font-weight:900; font-size:clamp(2.2rem,9vw,3.4rem); color:var(--paper); line-height:1; }
-  .prompt-ipa{ font-family:'DM Mono',monospace; font-size:0.9rem; color:var(--ambar); margin-top:8px; }
-  .prompt-dir{ font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--paper); opacity:0.5; margin-bottom:14px; }
-
-  #reto-options{ display:grid; grid-template-columns:1fr; gap:10px; }
-  @media(min-width:520px){ #reto-options{ grid-template-columns:1fr 1fr; } }
-  .opt{ display:flex; align-items:center; gap:11px; width:100%; text-align:left; padding:15px 16px; border-radius:14px;
-    border:1.5px solid var(--linea); background:#fff; color:var(--tinta); font-family:'Figtree',sans-serif; font-weight:600;
-    font-size:1rem; cursor:pointer; transition:all .15s; min-height:56px; touch-action:manipulation; }
-  .opt:hover{ border-color:var(--coral); } .opt:active{ transform:scale(.98); }
-  .opt.correct{ background:rgba(21,183,158,0.16); border-color:var(--menta); color:var(--mentadeep); }
-  .opt.wrong{ background:rgba(214,69,69,0.12); border-color:var(--err); color:var(--err); }
-  .opt:disabled{ cursor:default; }
-  .opt .idx{ font-family:'DM Mono',monospace; font-size:0.7rem; color:var(--bruma); border:1px solid var(--linea); border-radius:7px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-
-  /* MEMORY BOARD */
-  .board{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:480px; margin:0 auto; }
-  @media(min-width:520px){ .board{ grid-template-columns:repeat(4,1fr); } }
-  .mcard{ aspect-ratio:3/4; border-radius:14px; border:1.5px solid var(--linea); background:#fff; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; padding:8px; text-align:center; position:relative; transition:transform .15s, background .2s, border-color .2s; touch-action:manipulation; }
-  .mcard:active{ transform:scale(.96); }
-  .mcard .face{ font-weight:700; line-height:1.2; }
-  .mcard.down{ background:radial-gradient(120% 130% at 0% 0%, #2A2348 0%, #1A1730 70%); border-color:transparent; }
-  .mcard.down .face{ color:var(--ambar); font-family:'Fraunces',serif; font-size:1.4rem; }
-  .mcard.up.w .face{ font-family:'Fraunces',serif; color:var(--tinta); font-size:clamp(0.95rem,3.5vw,1.2rem); }
-  .mcard.up.es .face{ color:var(--coraldeep); font-size:clamp(0.85rem,3vw,1rem); }
-  .mcard.matched{ background:rgba(21,183,158,0.12); border-color:var(--menta); }
-  .mcard.matched .face{ color:var(--mentadeep); }
-
-  /* SCREENS */
-  .screen{ text-align:center; }
-  .screen-title{ font-family:'Fraunces',serif; font-weight:900; font-size:clamp(1.5rem,5vw,2.1rem); color:var(--paper); margin-bottom:8px; }
-  .screen-title em{ color:var(--coral); font-style:italic; font-weight:500; }
-  .howto{ text-align:left; max-width:360px; margin:0 auto 4px; display:flex; flex-direction:column; gap:9px; }
-  .howto li{ list-style:none; display:flex; gap:10px; font-size:0.9rem; color:var(--paper); opacity:0.92; line-height:1.4; }
-  .howto b{ font-family:'DM Mono',monospace; color:var(--ambar); font-weight:500; }
-
-  .btn{ display:inline-flex; align-items:center; gap:8px; padding:13px 26px; border-radius:999px; font-family:'Figtree',sans-serif;
-    font-weight:700; font-size:0.95rem; cursor:pointer; border:none; transition:transform .15s, background .2s, border-color .2s; touch-action:manipulation; }
-  .btn-primary{ background:var(--coral); color:#fff; box-shadow:0 8px 24px rgba(255,90,60,0.3); }
-  .btn-primary:hover{ background:var(--coraldeep); } .btn-primary:active{ transform:scale(.97); }
-  .btn-ghost{ background:transparent; color:var(--paper); border:1.5px solid rgba(246,241,255,0.25); }
-  .btn-ghost.dark{ color:var(--tintasoft); border-color:var(--linea); }
-  .btn-ghost:hover{ border-color:var(--paper); }
-  .btn-wa{ background:#25D366; color:#fff; box-shadow:0 8px 24px rgba(37,211,102,.35); }
-  .end-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:380px; margin:0 auto 4px; }
-  .end-stat{ background:rgba(246,241,255,0.07); border:1px solid rgba(246,241,255,0.12); border-radius:12px; padding:12px 6px; }
-  .end-stat-v{ font-family:'Fraunces',serif; font-weight:900; font-size:1.7rem; color:var(--ambar); }
-  .end-stat-l{ font-family:'DM Mono',monospace; font-size:0.56rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--paper); opacity:0.6; margin-top:4px; }
-
-  /* FEEDBACK + WA */
-  #feedback{ position:fixed; bottom:98px; left:50%; transform:translateX(-50%) translateY(40px); background:var(--tinta);
-    color:var(--paper); border-radius:999px; padding:9px 22px; font-weight:600; font-size:0.85rem; white-space:nowrap;
-    transition:transform .25s, opacity .25s; opacity:0; z-index:60; pointer-events:none; box-shadow:0 10px 30px rgba(26,23,48,.25); }
-  #feedback.show{ transform:translateX(-50%) translateY(0); opacity:1; }
-  #feedback.good{ background:var(--mentadeep); } #feedback.bad{ background:#C8453F; }
-  .wa-fab{ position:fixed; z-index:70; display:flex; align-items:center; gap:8px; background:#25D366; color:#fff;
-    font-family:'Figtree',sans-serif; font-weight:600; text-decoration:none; border-radius:999px;
-    box-shadow:0 10px 30px rgba(37,211,102,.45); padding:13px 18px; transition:transform .2s; }
-  .wa-fab:active{ transform:scale(.95); }
-  @media(max-width:420px){ .wa-label{ display:none; } }
-  .foot{ text-align:center; margin-top:18px; font-family:'DM Mono',monospace; font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--bruma); }
-  [hidden]{ display:none !important; }
-  :focus-visible{ outline:3px solid var(--coral); outline-offset:3px; border-radius:10px; }
-  @media(prefers-reduced-motion:reduce){ .wave i{ animation:none; transform:scaleY(.6); } .timer-fill{ transition:none !important; } }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="google" content="notranslate">
+  <meta name="description" content="An interactive English class about deictic expressions (here, there, now, later, this, that) and there is / there are — with English audio on every example.">
+  <title>Reference Point · Deictics &amp; There is / There are · ProfGermandario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&display=swap" rel="stylesheet">
+  <style>
+    :root{--canvas:#fcf8f3;--cloud:#f2ece2;--ink:#1a1730;--soft:#3a3552;--mist:#76718a;--coral:#ff5a3c;--coral-dark:#e8482c;--mint:#15b79e;--mint-dark:#0e8c79;--amber:#ffb627;--amber-dark:#b97700;--wine:#7b2cbf;--white:#fff;--shadow:0 14px 44px rgba(26,23,48,.09)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;background:var(--canvas);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.55;overscroll-behavior-y:none}button,select,a{font:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit}::selection{background:rgba(255,90,60,.2)}
+    .bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(60% 45% at 5% 0%,rgba(255,90,60,.11),transparent 65%),radial-gradient(55% 50% at 100% 75%,rgba(21,183,158,.11),transparent 65%),var(--canvas)}.bg:after{content:"";position:absolute;inset:0;opacity:.18;background-image:radial-gradient(rgba(26,23,48,.18) .65px,transparent .65px);background-size:18px 18px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
+    .wrap{width:min(1120px,calc(100% - 32px));margin:auto}.display{font-family:Fraunces,Georgia,serif}.mono{font-family:"DM Mono",monospace}.eyebrow{font:500 .7rem/1.2 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.22em;color:var(--coral)}
+    .hero{min-height:650px;min-height:92svh;display:grid;align-items:center;padding:68px 0 46px;overflow:hidden}.hero-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:70px;align-items:center}.hero h1{font:900 clamp(4rem,8.7vw,7.5rem)/.84 Fraunces,Georgia,serif;letter-spacing:-.065em;margin:17px 0 25px}.hero h1 em{display:block;color:var(--coral);font-weight:600}.hero-copy{font-size:clamp(1.05rem,2vw,1.25rem);color:var(--soft);max-width:610px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{border:0;border-radius:999px;padding:13px 20px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:.2s}.btn:hover{transform:translateY(-2px)}.btn-primary{background:var(--ink);color:white;box-shadow:0 12px 28px rgba(26,23,48,.2)}.btn-secondary{background:white;border:1px solid rgba(26,23,48,.1)}
+    .compass{aspect-ratio:1;position:relative;display:grid;place-items:center}.axis{position:absolute;background:rgba(26,23,48,.15)}.axis.x{width:92%;height:1px}.axis.y{height:92%;width:1px}.axis:after{content:"";position:absolute;right:-1px;top:-4px;border-left:8px solid rgba(26,23,48,.24);border-top:4px solid transparent;border-bottom:4px solid transparent}.axis.y:after{right:-4px;top:-1px;transform:rotate(-90deg)}.ring{position:absolute;inset:12%;border:1px dashed rgba(26,23,48,.18);border-radius:50%;animation:spin 28s linear infinite}.center{position:relative;z-index:2;width:38%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--coral);color:white;box-shadow:0 22px 55px rgba(255,90,60,.32);animation:pulse 3s ease-in-out infinite}.center b{font:900 clamp(1.5rem,3vw,2.6rem)/1 Fraunces,serif}.center small{display:block;font:.58rem "DM Mono",monospace;letter-spacing:.15em;margin-top:8px}.marker{position:absolute;z-index:3;padding:8px 12px;border-radius:99px;background:white;box-shadow:var(--shadow);font:700 .72rem "DM Mono",monospace}.here{left:8%;top:45%;color:var(--mint-dark)}.there{right:2%;top:45%;color:var(--wine)}.now{top:5%;left:44%;color:var(--amber-dark)}.later{bottom:4%;left:42%;color:var(--coral-dark)}.near{top:25%;left:15%;background:#c9f4ec}.far{right:10%;bottom:21%;background:#ead7f7}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.04)}}
+    .sticky-nav{position:sticky;top:10px;z-index:20;margin-bottom:30px}.nav-shell{background:rgba(255,255,255,.77);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.85);border-radius:999px;padding:6px;display:flex;gap:4px;overflow:auto;box-shadow:var(--shadow);scrollbar-width:none}.nav-shell::-webkit-scrollbar{display:none}.nav-shell a{white-space:nowrap;text-decoration:none;padding:10px 15px;border-radius:999px;font-size:.84rem;font-weight:700;color:var(--soft);transition:.2s}.nav-shell a:hover,.nav-shell a.active{background:var(--ink);color:#fff}
+    section{padding:74px 0}.section-head{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:end;margin-bottom:36px}.section-head h2{font:800 clamp(2.4rem,5vw,4.55rem)/.95 Fraunces,serif;letter-spacing:-.045em;margin:8px 0}.section-head p{color:var(--soft);font-size:1.05rem;max-width:555px;margin:0 0 8px}
+    .origin{background:var(--ink);color:white;border-radius:34px;padding:clamp(26px,5vw,55px);box-shadow:0 25px 70px rgba(26,23,48,.18)}.origin h3{font:700 clamp(1.8rem,4vw,3rem)/1.08 Fraunces,serif;margin:0;max-width:780px}.origin h3 span{color:var(--amber)}.origin-copy{color:#d9d5e4;max-width:760px;font-size:1.04rem;margin:16px 0 28px}.coordinates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.coordinate{padding:20px;border:1px solid rgba(255,255,255,.11);border-radius:20px;background:rgba(255,255,255,.06)}.coordinate .icon{font-size:1.5rem}.coordinate strong{font:700 1.3rem Fraunces,serif;display:block;margin:8px 0 5px}.coordinate p{margin:0;color:#cbc7d7;font-size:.9rem}.origin-example{margin-top:18px;padding:17px 20px;background:white;color:var(--ink);border-radius:17px;font-family:"DM Mono",monospace;overflow:auto;white-space:nowrap}.space-word{color:var(--mint-dark);font-weight:700}.time-word{color:var(--amber-dark);font-weight:700}.person-word{color:var(--coral-dark);font-weight:700}
+    .decoder{display:grid;grid-template-columns:310px 1fr;gap:22px;align-items:start}.word-list{display:grid;gap:7px;position:sticky;top:92px}.word-btn{border:1px solid rgba(26,23,48,.08);background:white;border-radius:15px;padding:13px 15px;text-align:left;font-weight:800;color:var(--soft);transition:.18s}.word-btn span{float:right;color:var(--mist);font:500 .67rem "DM Mono",monospace}.word-btn:hover{transform:translateX(4px)}.word-btn.on{background:var(--coral);border-color:var(--coral);color:white}.word-btn.on span{color:white}.word-detail{min-height:430px;border-radius:30px;background:white;border:1px solid rgba(26,23,48,.06);box-shadow:var(--shadow);padding:clamp(25px,5vw,48px)}.word-detail .kind{display:inline-flex;border-radius:99px;padding:6px 10px;background:var(--cloud);font:.64rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.word-detail h3{font:900 clamp(3.5rem,8vw,6.4rem)/1 Fraunces,serif;color:var(--coral);margin:15px 0}.meaning{font-size:1.12rem;color:var(--soft);max-width:650px}.pattern{margin:22px 0;padding:14px 16px;border-left:3px solid var(--mint);background:#effaf7;font-family:"DM Mono",monospace;font-size:.82rem}.example-list{display:grid;gap:9px}.example{padding:13px 0;border-bottom:1px solid #eee9e3}.example:last-child{border:0}.example p{margin:0;font-weight:700}.example small{display:block;color:var(--mist);margin-top:3px}.warning{margin-top:19px;padding:14px 16px;background:#fff7e8;border-radius:14px;color:#725000;font-size:.9rem}
+    .scale-stage{background:white;border-radius:31px;padding:clamp(25px,5vw,50px);box-shadow:var(--shadow);overflow:hidden}.scale-title{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:32px}.scale-title h3{font:700 1.8rem Fraunces,serif;margin:0}.scale-title p{margin:0;color:var(--mist)}.distance-line{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--coral),var(--mint),var(--amber),var(--wine));position:relative;margin:55px 4% 70px}.point{position:absolute;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border:5px solid white;border-radius:50%;box-shadow:0 3px 14px rgba(26,23,48,.25)}.point:after{position:absolute;top:24px;left:50%;transform:translateX(-50%);font:700 .72rem "DM Mono",monospace;white-space:nowrap}.p0{left:0;background:var(--coral)}.p0:after{content:"speaker"}.p1{left:22%;background:var(--mint)}.p1:after{content:"here · this · near"}.p2{left:52%;background:var(--amber)}.p2:after{content:"close to"}.p3{left:100%;background:var(--wine)}.p3:after{content:"there · that · far"}.distance-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.distance-notes div{padding:17px;border-top:3px solid var(--mint);background:#f8f5f1}.distance-notes div:nth-child(2){border-color:var(--amber)}.distance-notes div:nth-child(3){border-color:var(--wine)}.distance-notes strong{font-family:Fraunces,serif;font-size:1.15rem}.distance-notes p{font-size:.88rem;color:var(--soft);margin:5px 0 0}
+    .time-stage{position:relative;padding:30px 0}.time-line{height:2px;background:rgba(26,23,48,.17);position:absolute;left:0;right:0;top:78px}.time-line:after{content:"";position:absolute;right:0;top:-4px;border-left:9px solid var(--ink);border-top:5px solid transparent;border-bottom:5px solid transparent}.moments{display:grid;grid-template-columns:repeat(5,1fr);position:relative}.moment{text-align:center;padding:0 8px}.dot{width:18px;height:18px;border-radius:50%;background:var(--cloud);border:4px solid white;box-shadow:0 0 0 1px rgba(26,23,48,.15);margin:39px auto 25px}.moment.now .dot{width:28px;height:28px;background:var(--coral);margin-top:34px;box-shadow:0 0 0 7px rgba(255,90,60,.13)}.moment strong{display:block;font:700 1.15rem Fraunces,serif}.moment span{font:.65rem "DM Mono",monospace;color:var(--mist)}.moment p{font-size:.83rem;color:var(--soft)}.time-rule{margin-top:20px;padding:18px;border-radius:17px;background:#fff7e8;color:#6f4b00}.time-rule code{font-family:"DM Mono",monospace}
+    .movement-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.move{background:white;border-radius:27px;padding:28px;border:1px solid rgba(26,23,48,.06);box-shadow:var(--shadow)}.move-head{display:flex;justify-content:space-between;align-items:center}.move h3{font:800 2rem Fraunces,serif;margin:0}.arrow{font-size:2rem;color:var(--coral)}.move p{color:var(--soft)}.move code{display:block;background:var(--cloud);padding:12px 14px;border-radius:12px;font:.8rem "DM Mono",monospace}.move.toward{border-top:4px solid var(--mint)}.move.away{border-top:4px solid var(--wine)}
+    .contrast-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:17px}.contrast{background:white;border-radius:25px;padding:25px;border:1px solid rgba(26,23,48,.06);box-shadow:var(--shadow)}.contrast h3{font:700 1.4rem Fraunces,serif;margin:0 0 12px}.pair{display:grid;grid-template-columns:29px 1fr;gap:9px;padding:8px 0}.mark{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.78rem}.good .mark{background:#d4f6ef;color:#087260}.bad .mark{background:#ffdcd4;color:#a72e18}.pair p{margin:0}.pair small{display:block;color:var(--mist)}
+    .builder{background:var(--ink);color:white;border-radius:35px;padding:clamp(25px,5vw,52px);box-shadow:0 26px 75px rgba(26,23,48,.2)}.builder-head{display:flex;justify-content:space-between;gap:24px;align-items:end;margin-bottom:30px}.builder-head h2{font:800 clamp(2.2rem,5vw,4rem)/.95 Fraunces,serif;margin:7px 0}.builder-head p{color:#ccc8d8;max-width:460px;margin:0}.builder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field label{display:block;font:.61rem "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#aaa6bb;margin:0 0 6px 4px}.field select{width:100%;appearance:none;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:13px 36px 13px 13px;background:rgba(255,255,255,.08);color:white;outline:0;background-image:linear-gradient(45deg,transparent 50%,#aaa6bb 50%),linear-gradient(135deg,#aaa6bb 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat}.field select:focus{border-color:var(--coral)}.field select:disabled{opacity:.38;cursor:not-allowed}.field option{color:var(--ink);background:white}.sentence-output{margin-top:26px;background:white;color:var(--ink);border-radius:23px;padding:24px}.sentence-label{font:.64rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--coral)}#sentence{font:700 clamp(1.55rem,3.5vw,2.45rem)/1.2 Fraunces,serif;margin:9px 0 13px}.token-logic{display:flex;flex-wrap:wrap;gap:7px}.token{padding:5px 9px;border-radius:99px;font:.66rem "DM Mono",monospace;background:var(--cloud)}.token.space{background:#d4f6ef;color:#087260}.token.time{background:#ffebbb;color:#795000}.token.motion{background:#ead7f7;color:#59218a}.builder-tip{margin-top:16px;color:#c9c5d5;font-size:.88rem}.builder-tip b{color:var(--amber)}
+    .practice-shell{background:white;border-radius:32px;padding:clamp(25px,5vw,48px);box-shadow:var(--shadow)}.practice-top{display:flex;justify-content:space-between;gap:15px;align-items:center}.practice-top h3{font:800 clamp(2rem,4vw,3rem)/1 Fraunces,serif;margin:0}.score{font:.72rem "DM Mono",monospace;background:var(--cloud);padding:8px 12px;border-radius:99px}.question{font:700 clamp(1.4rem,3vw,2rem)/1.25 Fraunces,serif;margin:25px 0 18px}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.answer{border:1px solid rgba(26,23,48,.1);background:#faf8f5;color:var(--ink);border-radius:15px;padding:14px;text-align:left;font-weight:700}.answer:hover:not(:disabled){border-color:var(--coral)}.answer.correct{background:#d4f6ef;border-color:var(--mint)}.answer.wrong{background:#ffdcd4;border-color:var(--coral)}.feedback{min-height:52px;color:var(--soft);margin-top:15px}.next{display:none;border:0;border-radius:99px;background:var(--coral);color:white;padding:11px 17px;font-weight:800}.next.show{display:inline-flex}.result{text-align:center;padding:24px}.result b{display:block;font:900 5.5rem/1 Fraunces,serif;color:var(--coral)}
+    footer{padding:45px 0 110px;text-align:center;color:var(--mist);font:.65rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.12em}.wa{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;background:#25d366;color:white;text-decoration:none;border-radius:999px;padding:13px 18px;font-weight:800;box-shadow:0 12px 32px rgba(37,211,102,.35);transition:.2s}.wa:hover{transform:translateY(-3px)}.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}.reveal.seen{opacity:1;transform:none}
+    @media(max-width:860px){.hero{min-height:auto;padding-top:80px}.hero-inner{grid-template-columns:1fr;gap:40px}.compass{max-width:520px;width:90%;margin:auto}.section-head{grid-template-columns:1fr}.decoder{grid-template-columns:1fr}.word-list{position:static;display:flex;overflow:auto;padding-bottom:5px}.word-btn{white-space:nowrap}.coordinates,.distance-notes,.builder-grid{grid-template-columns:1fr 1fr}.movement-grid{grid-template-columns:1fr}}
+    @media(max-width:590px){.wrap{width:min(100% - 22px,1120px)}section{padding:55px 0}.hero{padding-top:58px}.hero h1{font-size:clamp(3.8rem,18vw,6rem)}.hero-inner{gap:25px}.compass{width:100%}.marker{font-size:.58rem;padding:6px 8px}.coordinates,.distance-notes,.builder-grid,.contrast-grid,.answers{grid-template-columns:1fr}.scale-title,.builder-head{display:block}.distance-line{margin-left:10%;margin-right:10%}.p1:after{content:"here · near"}.p2:after{content:"close"}.p3:after{content:"there · far"}.moments{overflow-x:auto;grid-template-columns:repeat(5,125px);padding-bottom:10px}.time-line{width:625px}.word-detail{min-height:0}.wa span{display:none}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+    /* ===== Upgrade: audio, there is / there are, labs ===== */
+    [data-speak]{display:flex;align-items:center;gap:10px}
+    .say{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1.5px solid rgba(255,90,60,.38);background:#fff;color:var(--coral);display:inline-grid;place-items:center;font-size:.72rem;line-height:1;padding:0 0 0 2px;transition:.18s}
+    .say:hover{background:var(--coral);color:#fff;border-color:var(--coral)}
+    .say.playing,.big-play.playing,.btn.playing,.play-all.playing,.mini.playing{background:var(--coral);color:#fff;border-color:var(--coral);animation:ping 1s infinite}
+    .say.big{width:54px;height:54px;flex-basis:54px;font-size:1.05rem}
+    @keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,90,60,.45)}100%{box-shadow:0 0 0 12px rgba(255,90,60,0)}}
+    .word-title{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.word-title h3{margin:12px 0!important}
+    .example{display:flex;gap:12px;align-items:flex-start}.example .say{margin-top:1px}
+    .play-all,.mini{border:0;border-radius:99px;background:var(--ink);color:#fff;padding:10px 16px;font-weight:800;font-size:.86rem}
+    .mini.light{background:#fff;color:var(--ink);border:1px solid rgba(26,23,48,.12)}
+    .word-link{display:inline-block;margin-top:12px;font-weight:800;color:var(--coral-dark)}
+    .lines{background:var(--cloud);border-radius:14px;padding:6px 12px}.lines>div{padding:7px 0;font:.84rem "DM Mono",monospace;border-bottom:1px solid rgba(26,23,48,.07)}.lines>div:last-child{border:0}
+    .note-lines{margin-top:12px;display:grid;gap:6px}.note-lines>div{font-weight:700;font-size:.9rem}
+    .moment [data-speak]{justify-content:center;text-align:left}
+    .time-rule .note-lines{margin-top:12px}
+    .pair p[data-speak]{align-items:flex-start}
+    /* audio dock */
+    .audio-dock{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:31}
+    .dock-pill{border:0;border-radius:999px;background:var(--ink);color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 12px 32px rgba(26,23,48,.3);display:inline-flex;gap:8px;align-items:center}
+    .dock-pill .dot-live{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+    .dock-pill .dot-live.warn{background:var(--amber)}
+    .dock-panel{position:absolute;left:0;bottom:62px;width:min(350px,calc(100vw - 40px));background:#fff;border-radius:22px;padding:18px;box-shadow:0 24px 60px rgba(26,23,48,.25);border:1px solid rgba(26,23,48,.08)}
+    .dock-panel[hidden]{display:none}
+    .dock-title{font:800 1.15rem Fraunces,serif}.dock-sub{font:.62rem "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)}
+    .dock-panel label{display:block;font:.6rem "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);margin:12px 0 5px}
+    .dock-panel select{width:100%;border:1px solid rgba(26,23,48,.15);border-radius:12px;padding:10px;background:#faf8f5;color:var(--ink)}
+    .seg{display:inline-flex;background:var(--cloud);border-radius:99px;padding:3px;gap:3px;flex-wrap:wrap}
+    .seg button{border:0;background:transparent;border-radius:99px;padding:8px 14px;font-weight:800;color:var(--soft);font-size:.82rem}
+    .seg button.on{background:var(--ink);color:#fff}
+    .dock-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .dock-test{border:0;border-radius:99px;background:var(--coral);color:#fff;padding:10px 16px;font-weight:800;margin-top:14px}
+    .dock-note{font-size:.8rem;color:var(--soft);margin:12px 0 0;line-height:1.45}.dock-note.warn{color:#8a5a00;background:#fff7e8;padding:10px;border-radius:12px}
+    .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;font-size:.9rem;max-width:min(520px,calc(100vw - 30px));transition:.3s;box-shadow:0 18px 40px rgba(26,23,48,.3)}.toast.show{transform:translate(-50%,0)}
+    /* existence section */
+    .sub-head{margin:62px 0 6px;font:800 clamp(1.7rem,3.4vw,2.6rem)/1 Fraunces,serif;letter-spacing:-.03em}.sub-copy{color:var(--soft);margin:0 0 8px;max-width:680px}
+    .coordinates.two{grid-template-columns:1fr 1fr}
+    .exist-word{color:var(--coral-dark);font-weight:800}
+    .hay-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+    .hay{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:12px 14px}
+    .hay small{display:block;color:#bdb8cc;font:.7rem "DM Mono",monospace;margin-bottom:6px}.hay [data-speak]{color:#fff;font-weight:700}
+    .form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+    .form-card{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--shadow);border-top:4px solid var(--mint)}.form-card:nth-child(2){border-color:var(--coral)}.form-card:nth-child(3){border-color:var(--amber)}.form-card:nth-child(4){border-color:var(--wine)}
+    .form-card h4{font:800 1.3rem Fraunces,serif;margin:0 0 4px}.formula{font:.7rem "DM Mono",monospace;color:var(--mist);margin-bottom:8px;line-height:1.6}
+    .form-card [data-speak]{padding:9px 0;border-bottom:1px solid #eee9e3;font-weight:700;font-size:.9rem;align-items:flex-start}.form-card [data-speak]:last-child{border:0}
+    .rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .rule{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+    .tag{display:inline-block;font:.62rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em;padding:5px 9px;border-radius:99px;background:#d4f6ef;color:#087260}.rule.are .tag{background:#ead7f7;color:#59218a}.rule.tip .tag{background:#ffebbb;color:#795000}
+    .rule h4{font:800 1.25rem Fraunces,serif;margin:10px 0 6px}.rule .note{color:var(--soft);font-size:.88rem;margin:0 0 6px}
+    .rule [data-speak]{padding:7px 0;font-weight:700;font-size:.9rem;align-items:flex-start}
+    .ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .step-card{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--shadow);border-left:4px solid var(--amber)}
+    .step-card .when{font:.62rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--amber-dark)}
+    .step-card h4{font:800 1.3rem Fraunces,serif;margin:6px 0 8px}
+    .step-card [data-speak]{padding:6px 0;font-weight:700;font-size:.9rem;align-items:flex-start}
+    .scene{background:var(--ink);color:#fff;border-radius:34px;padding:clamp(22px,4vw,46px);margin-top:24px;box-shadow:0 26px 75px rgba(26,23,48,.2)}
+    .scene-head{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap;margin-bottom:20px}.scene-head h3{font:800 clamp(1.8rem,4vw,3rem)/1 Fraunces,serif;margin:6px 0 0}.scene-head p{color:#ccc8d8;max-width:430px;margin:0}
+    .scene-controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+    .scene .seg{background:rgba(255,255,255,.08)}.scene .seg button{color:#ccc8d8}.scene .seg button.on{background:var(--coral);color:#fff}
+    .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .tile{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 8px 12px;text-align:center;cursor:pointer;transition:.18s;color:#fff;user-select:none}
+    .tile:hover,.tile.on{border-color:var(--coral);background:rgba(255,90,60,.14)}
+    .tile .em{font-size:2rem;line-height:1.1}.tile .nm{font-weight:800;margin:6px 0 9px;font-size:.86rem}.tile.zero .em{opacity:.28;filter:grayscale(1)}
+    .stepper{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border-radius:99px;padding:3px}
+    .stepper button{width:27px;height:27px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-weight:900;padding:0;line-height:1}
+    .stepper b{min-width:16px;font-family:"DM Mono",monospace}
+    .scene-out{margin-top:18px;background:#fff;color:var(--ink);border-radius:22px;padding:18px 22px;min-height:120px}
+    .scene-out .lbl{font:.62rem "DM Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--coral)}
+    .scene-out .line{display:flex;gap:12px;align-items:center;font:700 clamp(1.1rem,2.6vw,1.55rem)/1.3 Fraunces,serif;padding:7px 0}
+    .scene-out .line.alt{font:600 .95rem Figtree,sans-serif;color:var(--soft)}
+    .v{color:var(--coral-dark);background:#ffe8e2;border-radius:6px;padding:0 4px}
+    .scene-why{margin:10px 0 0;color:var(--soft);font-size:.88rem}
+    .scene-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .ghost{border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;border-radius:99px;padding:10px 15px;font-weight:800}
+    .ghost.playing{background:var(--coral);border-color:var(--coral)}
+    .clinic{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .fix{background:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+    .fix .wrong{color:#a72e18;text-decoration:line-through;text-decoration-color:rgba(167,46,24,.5);font-weight:700;margin:0 0 10px;display:flex;gap:10px}
+    .fix .wrong i{font-style:normal;text-decoration:none;display:inline-grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#ffdcd4}
+    .fix .right{font-weight:800;align-items:flex-start}.fix small{display:block;color:var(--mist);margin-top:9px;font-size:.82rem}
+    .out-actions{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+    .listen-stage{display:flex;gap:18px;align-items:center;margin-top:24px;flex-wrap:wrap}
+    .big-play{width:92px;height:92px;border-radius:50%;border:0;background:var(--coral);color:#fff;font-size:1.9rem;box-shadow:0 16px 40px rgba(255,90,60,.35);padding-left:6px}
+    .listen-help{color:var(--soft);max-width:420px}
+    .listen-options{display:grid;gap:9px;margin-top:22px}
+    .feedback .say{vertical-align:middle;margin-left:6px}
+    @media(max-width:860px){.form-grid{grid-template-columns:1fr 1fr}.rules-grid,.ladder,.clinic{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:590px){.form-grid,.rules-grid,.ladder,.clinic,.hay-grid,.coordinates.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.dock-pill .lbl{display:none}.audio-dock{left:14px}.time-stage{overflow-x:auto;-webkit-overflow-scrolling:touch}.time-stage .moments{overflow-x:visible}}
+  </style>
 </head>
 <body>
-<div class="shell">
-  <header>
-    <span class="eyebrow">Lección 6 · Vocabulario esencial</span>
-    <h1>The Word Vault</h1>
-    <div class="wave" id="wave" aria-hidden="true"></div>
-    <p class="sub">Las 500 palabras más usadas del inglés. Explóralas, escúchalas y domínalas jugando.</p>
-  </header>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <header class="hero" id="home"><div class="wrap hero-inner">
+    <div><div class="eyebrow">Deictic expressions · There is / There are · Step 06</div><h1>Reference <em>Point.</em></h1><p class="hero-copy">Words like <strong>here, there, now, later, near,</strong> and <strong>far</strong> are coordinates. Decode the speaker’s position in space and time — then learn the <strong>other “there”</strong>: <strong>there is / there are</strong>, the English way to say <em>hay</em>.</p><div class="hero-actions"><a class="btn btn-primary" href="#center">Find the center →</a><a class="btn btn-secondary" href="#exist">There is / there are</a><button type="button" class="btn btn-secondary" data-say="Welcome! Here and there, now and later. There is a lot to learn today, and there are many examples for you.">🔊 Test the audio</button></div></div>
+    <div class="compass" aria-label="A reference compass connecting speaker, space, and time"><div class="axis x"></div><div class="axis y"></div><div class="ring"></div><div class="center"><div><b>speaker</b><small>REFERENCE CENTER</small></div></div><span class="marker here">HERE</span><span class="marker there">THERE</span><span class="marker now">NOW</span><span class="marker later">LATER</span><span class="marker near">NEAR</span><span class="marker far">FAR</span></div>
+  </div></header>
 
-  <div class="row modebar" id="mode-row">
-    <button class="chip" data-view="explore" onclick="setView('explore',this)">📖 Explorar</button>
-    <button class="chip active" data-view="reto" onclick="setView('reto',this)">⚡ Reto</button>
-    <button class="chip" data-view="pairs" onclick="setView('pairs',this)">🧩 Parejas</button>
+  <div class="wrap sticky-nav"><nav class="nav-shell" aria-label="Lesson sections"><a href="#home">Home</a><a href="#center">The center</a><a href="#decoder">Word decoder</a><a href="#space">Space</a><a href="#time">Time</a><a href="#movement">Movement</a><a href="#exist">There is / are</a><a href="#builder">Build</a><a href="#listen">Listening</a><a href="#practice">Practice</a></nav></div>
+
+  <main>
+    <section id="center"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">01 · The core idea</div><h2>Meaning moves with the speaker.</h2></div><p>A deictic expression cannot be fully understood without context. We need to know who is speaking, where the speaker is, and when the speaker says it.</p></div>
+      <div class="origin reveal"><h3>Every message has an invisible <span>“I · here · now”</span> center.</h3><p class="origin-copy">From that center, English points to people, locations, moments, objects, and directions. If the center changes, the reference may change even when the words stay exactly the same.</p><div class="coordinates"><div class="coordinate"><div class="icon">●</div><strong>Person</strong><p><b>I / you</b> depend on who is speaking and who is listening.</p></div><div class="coordinate"><div class="icon">⌖</div><strong>Space</strong><p><b>Here / this / near</b> are interpreted from a location.</p></div><div class="coordinate"><div class="icon">◷</div><strong>Time</strong><p><b>Now / today / later</b> are interpreted from a moment.</p></div></div><div class="origin-example" data-speak="I need this package here now."><span><span class="person-word">I</span> need <span class="space-word">this</span> package <span class="space-word">here</span> <span class="time-word">now</span>.</span></div></div>
+    </div></section>
+
+    <section id="decoder"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">02 · Essential vocabulary</div><h2>Decode the coordinate.</h2></div><p>Select a word to see what it points to, its pattern, six natural examples with audio, and the contrast learners must remember. Press <b>▶</b> on any line to hear it.</p></div><div class="decoder reveal"><div class="word-list" id="wordList"></div><article class="word-detail" id="wordDetail"></article></div></div></section>
+
+    <section id="space"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">03 · Space and distance</div><h2>Near the center or away from it?</h2></div><p>English organizes spatial reference around proximity. The boundary is flexible: “here” may mean this chair, this room, this city, or even this country.</p></div>
+      <div class="scale-stage reveal"><div class="scale-title"><h3>A flexible distance scale</h3><p>The situation—not a fixed number of meters—defines “near” and “far.”</p></div><div class="distance-line"><i class="point p0"></i><i class="point p1"></i><i class="point p2"></i><i class="point p3"></i></div><div class="distance-notes">
+        <div><strong>Near / nearby</strong><p>Near can take an object: “near the station.” Nearby normally stands alone: “The station is nearby.”</p><div class="note-lines"><div data-speak>The station is near my house.</div><div data-speak>There's a bakery nearby.</div></div></div>
+        <div><strong>Close to</strong><p>Close needs <b>to</b> before an object: “close to my house.” Do not say “close my house” for distance.</p><div class="note-lines"><div data-speak>My office is close to the metro.</div><div data-speak>Stay close to me.</div></div></div>
+        <div><strong>Far from</strong><p>Far normally uses <b>from</b> before the reference point: “far from here.”</p><div class="note-lines"><div data-speak>The airport is far from here.</div><div data-speak>Is it far? No, it isn't far.</div></div></div>
+      </div></div>
+    </div></section>
+
+    <section id="time"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">04 · Time reference</div><h2>Locate the moment.</h2></div><p>The speaking moment is “now.” Other time words point backward or forward from it, so their calendar meaning changes every day.</p></div>
+      <div class="time-stage reveal"><div class="time-line"></div><div class="moments">
+        <div class="moment"><div class="dot"></div><strong>before</strong><span>EARLIER · AGO</span><p data-speak>I called her three hours ago.</p></div>
+        <div class="moment"><div class="dot"></div><strong>yesterday</strong><span>DAY BEFORE TODAY</span><p data-speak>I saw him yesterday.</p></div>
+        <div class="moment now"><div class="dot"></div><strong>now</strong><span>AT THIS MOMENT</span><p data-speak>I'm studying English now.</p></div>
+        <div class="moment"><div class="dot"></div><strong>later</strong><span>AFTER NOW</span><p data-speak>I'll finish it later.</p></div>
+        <div class="moment"><div class="dot"></div><strong>tomorrow</strong><span>DAY AFTER TODAY</span><p data-speak>See you tomorrow!</p></div>
+      </div><div class="time-rule"><b>Important:</b> use <code>ago</code> after a completed amount of past time—“two days ago.” Use <code>in</code> before a future amount—“in two days.” Spanish <i>hace dos días</i> is <b>two days ago</b>, never “before two days.”<div class="note-lines"><div data-speak>I moved here two years ago.</div><div data-speak>The class starts in ten minutes.</div><div data-speak>I'll be back in two days.</div></div></div></div>
+    </div></section>
+
+    <section id="movement"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">05 · Direction and viewpoint</div><h2>Movement has a center too.</h2></div><p>Come and bring normally move toward the speaker, listener, or chosen meeting point. Go and take normally move away from that center.</p></div>
+      <div class="movement-grid"><article class="move toward reveal"><div class="move-head"><h3>Come / bring</h3><span class="arrow">→ ●</span></div><p><b>Come</b> moves a person toward the center. <b>Bring</b> moves an object toward the center with someone.</p><div class="lines"><div data-speak>Please come here now.</div><div data-speak>Bring that chair over here.</div><div data-speak>Can you come to my office later?</div><div data-speak>Bring your passport tomorrow.</div></div></article><article class="move away reveal"><div class="move-head"><h3>Go / take</h3><span class="arrow">● →</span></div><p><b>Go</b> moves a person away from the center. <b>Take</b> moves an object away from the center with someone.</p><div class="lines"><div data-speak>Go there tomorrow.</div><div data-speak>Take this package over there.</div><div data-speak>I'm going to the bank now.</div><div data-speak>Take an umbrella. It's raining.</div></div></article></div>
+      <div class="contrast-grid" style="margin-top:17px"><article class="contrast reveal"><h3>This / these vs. that / those</h3><div class="pair good"><span class="mark">✓</span><p data-speak="This book here is mine."><span><b>This</b> book here is mine.<small>One thing close to the center.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="These books here are mine."><span><b>These</b> books here are mine.<small>Multiple things close to the center.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="That book over there is yours."><span><b>That</b> book over there is yours.<small>One thing away from the center.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="Those books over there are yours."><span><b>Those</b> books over there are yours.<small>Multiple things away from the center.</small></span></p></div></article><article class="contrast reveal"><h3>Here / there as destinations</h3><div class="pair good"><span class="mark">✓</span><p data-speak="Come here."><span>Come <b>here</b>.<small>Toward my current place.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="Go there."><span>Go <b>there</b>.<small>Toward the place I indicate away from me.</small></span></p></div><div class="pair good"><span class="mark">✓</span><p data-speak="Come over here and look at this."><span>Come <b>over here</b> and look at this.<small>“Over” adds emphasis, often with a gesture.</small></span></p></div><div class="pair bad"><span class="mark">×</span><p>Go to there. / Come to here.<small>Here and there normally do not take “to.”</small></p></div></article></div>
+    </div></section>
+
+    <section id="exist"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">06 · Existence</div><h2>There is. There are.</h2></div><p>English has two different <b>there</b>s. One points to a place. The other simply announces that something exists — it is the English way to say <i>hay</i>, <i>había</i>, <i>habrá</i>.</p></div>
+      <div class="origin reveal"><h3>One sentence, <span>two “theres.”</span></h3><p class="origin-copy">The first <b>there</b> has no meaning of place: it only opens the sentence so English has a subject. The second <b>there</b> is the deictic you already know — a place away from the speaker.</p><div class="coordinates two"><div class="coordinate"><div class="icon">①</div><strong>There + be · existence</strong><p>Unstressed, quick: <b>there’s / there are</b>. Spanish: <i>hay</i>. It never means “allí.”</p></div><div class="coordinate"><div class="icon">②</div><strong>There · place</strong><p>Stressed, often with a gesture: <b>over there</b>. Spanish: <i>allí / allá</i>.</p></div></div><div class="origin-example" data-speak="There's a café over there."><span><span class="exist-word">There's</span> a café over <span class="space-word">there</span>.</span></div>
+        <div class="hay-grid">
+          <div class="hay"><small>HAY UN BANCO</small><div data-speak>There is a bank on this street.</div></div>
+          <div class="hay"><small>HAY DOS BANCOS</small><div data-speak>There are two banks on this street.</div></div>
+          <div class="hay"><small>HABÍA MUCHA GENTE</small><div data-speak>There were a lot of people at the party.</div></div>
+          <div class="hay"><small>HABRÁ UNA REUNIÓN</small><div data-speak>There will be a meeting tomorrow.</div></div>
+          <div class="hay"><small>¿HAY WIFI AQUÍ?</small><div data-speak>Is there Wi-Fi here?</div></div>
+          <div class="hay"><small>NO HAY TAXIS</small><div data-speak>There aren't any taxis right now.</div></div>
+        </div>
+      </div>
+
+      <h3 class="sub-head reveal">The four forms.</h3><p class="sub-copy reveal">Questions move <b>is / are</b> to the front. Short answers repeat <b>there</b> + the verb — never just “Yes, is.”</p>
+      <div class="form-grid reveal">
+        <div class="form-card"><h4>Affirmative</h4><div class="formula">There is / There's + a/an + singular<br>There are + plural</div><div data-speak>There is a pharmacy on this street.</div><div data-speak>There's a bus stop near here.</div><div data-speak>There are two pharmacies on this street.</div><div data-speak>There is some milk in the fridge.</div><div data-speak>There are a lot of people here today.</div></div>
+        <div class="form-card"><h4>Negative</h4><div class="formula">There isn't a … · There aren't any …<br>There is no … · There are no …</div><div data-speak>There isn't a pharmacy on this street.</div><div data-speak>There aren't any buses after midnight.</div><div data-speak>There is no milk in the fridge.</div><div data-speak>There are no taxis right now.</div><div data-speak>There isn't much time.</div></div>
+        <div class="form-card"><h4>Questions</h4><div class="formula">Is there a …? · Are there any …?<br>How many … are there? · How much … is there?</div><div data-speak>Is there a pharmacy near here?</div><div data-speak>Are there any good restaurants nearby?</div><div data-speak>How many rooms are there?</div><div data-speak>How much milk is there?</div><div data-speak>Is there anything I can do?</div></div>
+        <div class="form-card"><h4>Short answers</h4><div class="formula">Yes, there is. · No, there isn't.<br>Yes, there are. · No, there aren't.</div><div data-speak>Is there a gym? Yes, there is.</div><div data-speak>Is there a pool? No, there isn't.</div><div data-speak>Are there any seats? Yes, there are.</div><div data-speak>Are there any tickets? No, there aren't.</div><div data-speak>Is there a problem? No, there's no problem.</div></div>
+      </div>
+
+      <h3 class="sub-head reveal">Is or are? Look at the noun.</h3><p class="sub-copy reveal">The verb agrees with the noun that comes <b>after</b> it. Find that noun first, then choose.</p>
+      <div class="rules-grid reveal">
+        <div class="rule"><span class="tag">is · singular</span><h4>One countable thing</h4><p class="note">Use <b>a / an</b> before the noun.</p><div data-speak>There is a bank on the corner.</div><div data-speak>There is an elevator in the building.</div><div data-speak>There's a message for you.</div></div>
+        <div class="rule"><span class="tag">is · uncountable</span><h4>Things you can't count</h4><p class="note">Water, traffic, noise, time, money, information.</p><div data-speak>There is some water in the bottle.</div><div data-speak>There is a lot of traffic today.</div><div data-speak>There isn't any information about it.</div></div>
+        <div class="rule are"><span class="tag">are · plural</span><h4>Two or more things</h4><p class="note">Numbers, <b>some, many, a lot of</b> + plural.</p><div data-speak>There are twenty students in the class.</div><div data-speak>There are some people outside.</div><div data-speak>There are many reasons to learn English.</div></div>
+        <div class="rule tip"><span class="tag">a list</span><h4>The first noun decides</h4><p class="note">In natural English, the verb agrees with the first item.</p><div data-speak>There is a sofa and two chairs.</div><div data-speak>There are two chairs and a sofa.</div></div>
+        <div class="rule tip"><span class="tag">some / any</span><h4>Some in yes, any in no and ?</h4><p class="note">Any is the normal choice in negatives and questions.</p><div data-speak>There are some apples.</div><div data-speak>There aren't any apples.</div><div data-speak>Are there any apples?</div></div>
+        <div class="rule tip"><span class="tag">there's</span><h4>The spoken shortcut</h4><p class="note">There's = there is. Very common in speech. Write <b>there are</b> before plurals.</p><div data-speak>There's a problem with my phone.</div><div data-speak>There's someone at the door.</div></div>
+      </div>
+
+      <h3 class="sub-head reveal">One structure, every tense.</h3><p class="sub-copy reveal">Only the verb <b>be</b> changes. After <b>will, might, must, should</b> it is always <b>be</b> — singular or plural.</p>
+      <div class="ladder reveal">
+        <div class="step-card"><div class="when">Past · había / hubo</div><h4>there was / there were</h4><div data-speak>There was a storm last night.</div><div data-speak>There were five people at the meeting.</div></div>
+        <div class="step-card"><div class="when">Present · hay</div><h4>there is / there are</h4><div data-speak>There is a problem with the printer.</div><div data-speak>There are two messages for you.</div></div>
+        <div class="step-card"><div class="when">Present perfect · ha habido</div><h4>there has been / have been</h4><div data-speak>There has been an accident on the highway.</div><div data-speak>There have been many changes this year.</div></div>
+        <div class="step-card"><div class="when">Future · habrá</div><h4>there will be</h4><div data-speak>There will be a party on Friday.</div><div data-speak>There will be three speakers tomorrow.</div></div>
+        <div class="step-card"><div class="when">Plan / evidence · va a haber</div><h4>there is / are going to be</h4><div data-speak>Look at the sky. There is going to be a storm.</div><div data-speak>There are going to be new rules next month.</div></div>
+        <div class="step-card"><div class="when">Possibility · puede haber</div><h4>there might / must / should be</h4><div data-speak>There might be traffic later.</div><div data-speak>There must be a mistake.</div><div data-speak>There should be a sign here.</div></div>
+      </div>
+
+      <div class="scene reveal" id="sceneLab"><div class="scene-head"><div><div class="eyebrow">Room lab · interactive</div><h3>Describe the room.</h3></div><p>Change the quantities with <b>− / +</b> and watch <b>is</b> become <b>are</b>. Tap a card to hear its sentence. Switch the tense or ask questions.</p></div>
+        <div class="scene-controls"><div class="seg" id="tenseSeg"><button data-t="past">Past · yesterday</button><button data-t="present" class="on">Present · now</button><button data-t="future">Future · tomorrow</button></div><div class="seg" id="modeSeg"><button data-m="statement" class="on">Statement</button><button data-m="question">Question + answer</button></div></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="scene-out" id="sceneOut" aria-live="polite"></div>
+        <div class="scene-actions"><button class="ghost" id="describeAll">▶ Describe the whole room</button><button class="ghost" id="resetRoom">↺ Reset room</button></div>
+      </div>
+
+      <h3 class="sub-head reveal">Mistake clinic.</h3><p class="sub-copy reveal">These are the errors Spanish speakers make most with <i>hay</i>. Read the wrong version, then listen to the correct one and repeat it out loud.</p>
+      <div class="clinic reveal" id="clinic"></div>
+    </div></section>
+
+    <section id="builder"><div class="wrap"><div class="builder reveal"><div class="builder-head"><div><div class="eyebrow">07 · Sentence laboratory</div><h2>Build from coordinates.</h2></div><p>Choose the participant, direction, object distance, time, and item. The sentence changes its grammar to keep every reference natural — then listen and repeat.</p></div>
+      <div class="builder-grid"><div class="field"><label for="subject">Participant</label><select id="subject"><option value="I">I</option><option value="you">you</option><option value="we">we</option><option value="they">they</option><option value="she">she</option><option value="he">he</option></select></div><div class="field"><label for="direction">Direction</label><select id="direction"><option value="toward">toward the speaker</option><option value="away">away from the speaker</option></select></div><div class="field"><label for="objectDistance">Object position</label><select id="objectDistance"><option value="near">near the speaker</option><option value="far">far from the speaker</option></select></div><div class="field"><label for="moment">Time</label><select id="moment"><option value="now">now</option><option value="later">later</option><option value="today">today</option><option value="tomorrow">tomorrow</option></select></div><div class="field"><label for="mode">What moves?</label><select id="mode"><option value="person">the person</option><option value="object">the person + an object</option></select></div><div class="field"><label for="thing">Object</label><select id="thing"><option value="book">book</option><option value="package">package</option><option value="chair">chair</option><option value="keys">keys</option><option value="documents">documents</option></select></div></div>
+      <div class="sentence-output" aria-live="polite"><div class="sentence-label">Complete sentence</div><div id="sentence"></div><div class="out-actions"><button type="button" class="mini" id="bPlay">▶ Listen</button><button type="button" class="mini light" id="bSlow">🐢 Slow</button></div><div class="token-logic" id="tokenLogic"></div></div><p class="builder-tip" id="builderTip"></p>
+    </div></div></section>
+
+    <section id="listen"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">08 · Listening lab</div><h2>Train your ear.</h2></div><p>Press play, listen, and choose the sentence you heard. Tiny sounds — <b>is/are, was/were, here/there, this/these</b> — change the meaning.</p></div><div class="practice-shell reveal"><div class="practice-top"><h3>Listening lab</h3><span class="score">Round <b id="lRound">1</b>/10 · Score <b id="lScore">0</b></span></div><div id="listenBox"></div></div></div></section>
+
+    <section id="practice"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">09 · Reference check</div><h2>Can you find the center?</h2></div><p>Use position, time, movement and the noun after <b>there</b> — not translation alone — to select the natural expression. After each answer you will hear the full sentence.</p></div><div class="practice-shell reveal"><div class="practice-top"><h3>Final check</h3><span class="score">Score <b id="score">0</b> / <span id="qTotal">16</span></span></div><div id="quiz"></div></div></div></section>
+  </main>
+
+  <footer class="wrap">ProfGermandario · Reference Point · Deictic Expressions &amp; There is / There are · Step 06</footer>
+
+  <div class="audio-dock" id="audioDock">
+    <div class="dock-panel" id="dockPanel" hidden>
+      <div class="dock-sub">Audio settings</div><div class="dock-title">Always English 🇺🇸 🇬🇧</div>
+      <label for="voiceSel">Voice · English only · ★ clearest on this device</label><select id="voiceSel"><option>Loading voices…</option></select>
+      <label>Accent</label><div class="seg" id="accentSeg"><button data-accent="en-US">US English</button><button data-accent="en-GB">UK English</button></div>
+      <label>Speed</label><div class="seg" id="speedSeg"><button data-slow="0">Natural</button><button data-slow="1">Slow</button></div>
+      <div class="dock-row"><button class="dock-test" id="testVoice">▶ Test voice</button></div>
+      <p class="dock-note" id="voiceNote"></p>
+    </div>
+    <button class="dock-pill" id="dockToggle" aria-expanded="false" aria-controls="dockPanel"><span class="dot-live" id="dockDot"></span>🔊 <span class="lbl" id="dockLabel">English voice</span></button>
   </div>
+  <a class="wa" href="https://wa.me/573197894038?text=Hi%20Prof.%20Germandario!%20I%27m%20studying%20deictic%20expressions%20and%20there%20is%2Fthere%20are%20and%20want%20more%20information." target="_blank" rel="noopener" aria-label="Contact Prof. Germandario on WhatsApp">● <span>WhatsApp</span></a>
 
-  <div class="row posbar" id="pos-row">
-    <button class="poschip active" data-pos="all" onclick="setPos('all',this)">Todas</button>
-    <button class="poschip" data-pos="verb" onclick="setPos('verb',this)">Verbos</button>
-    <button class="poschip" data-pos="adj" onclick="setPos('adj',this)">Adjetivos</button>
-    <button class="poschip" data-pos="neutral" onclick="setPos('neutral',this)">Otras</button>
-  </div>
+  <script>
+  (function(){
+    const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+    const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+    const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+    const sp=(t,cls='')=>`<button type="button" class="say ${cls}" data-say="${esc(t)}" aria-label="Listen: ${esc(t)}">▶</button>`;
+    let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4200)}
 
-  <!-- EXPLORAR -->
-  <section id="view-explore" hidden>
-    <p class="hint">Toca cualquier palabra para <b>escucharla</b>. El color indica el tipo.</p>
-    <input class="search" id="search" type="text" placeholder="🔍 Buscar (inglés o español)…" oninput="renderGrid()">
-    <div class="counter" id="grid-count"></div>
-    <div class="wgrid" id="wgrid"></div>
-  </section>
-
-  <!-- RETO -->
-  <section id="view-reto">
-    <div id="reto-play" hidden>
-      <div class="stat-bar">
-        <div class="stat"><div class="stat-value" id="r-score">0</div><div class="stat-label">Puntos</div></div>
-        <div class="stat"><div class="stat-value" id="r-streak">0</div><div class="stat-label">Racha</div></div>
-        <div class="stat"><div class="stat-value green" id="r-acc">—</div><div class="stat-label">Precisión</div></div>
-      </div>
-      <div class="lives" id="r-lives"></div>
-      <div class="timer-track"><div class="timer-fill" id="r-timer"></div></div>
-      <div class="focal">
-        <div class="prompt-dir" id="r-dir">inglés → español</div>
-        <div class="prompt-word" id="r-word"></div>
-        <div class="prompt-ipa" id="r-ipa"></div>
-        <div style="margin-top:14px;" id="r-audio"></div>
-      </div>
-      <div id="reto-options"></div>
-    </div>
-
-    <div id="reto-start" class="focal screen">
-      <div class="screen-title">Reto de <em>vocabulario</em></div>
-      <ul class="howto">
-        <li><b>1.</b> Aparece una palabra (con su sonido 🔊).</li>
-        <li><b>2.</b> Elige la traducción correcta antes de que se acabe el tiempo.</li>
-        <li><b>3.</b> Encadena aciertos para multiplicar tus puntos. Tienes 5 vidas.</li>
-      </ul>
-      <div class="row" style="justify-content:center; margin-top:8px;">
-        <button class="btn btn-ghost" id="dir-toggle" onclick="toggleDir()">Dirección: EN → ES</button>
-      </div>
-      <div class="row" style="justify-content:center; margin-top:14px;">
-        <button class="btn btn-primary" onclick="startReto()">Jugar ▶</button>
-      </div>
-    </div>
-
-    <div id="reto-end" class="focal screen" hidden>
-      <div class="screen-title" id="r-end-title">¡Buen trabajo!</div>
-      <p style="color:var(--paper); opacity:0.7; margin-bottom:6px;" id="r-end-sub"></p>
-      <div class="end-stats">
-        <div class="end-stat"><div class="end-stat-v" id="r-end-score">0</div><div class="end-stat-l">Puntos</div></div>
-        <div class="end-stat"><div class="end-stat-v" id="r-end-correct">0</div><div class="end-stat-l">Aciertos</div></div>
-        <div class="end-stat"><div class="end-stat-v" id="r-end-streak">0</div><div class="end-stat-l">Mejor racha</div></div>
-      </div>
-      <div class="row" style="justify-content:center; margin-top:8px;">
-        <button class="btn btn-primary" onclick="startReto()">Jugar otra vez ▶</button>
-        <a class="btn btn-wa" href="https://wa.me/573197894038?text=%C2%A1Hola%20Prof.%20Germandario!%20Estoy%20practicando%20vocabulario%20y%20quiero%20clases%20%F0%9F%99%8C" target="_blank" rel="noopener">Quiero clases</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- PAREJAS -->
-  <section id="view-pairs" hidden>
-    <p class="hint">Une cada palabra en <b>inglés</b> con su significado en <b>español</b>.</p>
-    <div class="counter"><span id="p-moves">0</span> movimientos · <span id="p-found">0</span>/6 parejas</div>
-    <div id="pairs-win" class="focal screen" hidden style="margin-bottom:16px;">
-      <div class="screen-title">🎉 ¡Completaste el tablero!</div>
-      <p style="color:var(--paper); opacity:0.7;" id="p-win-sub"></p>
-      <div class="row" style="justify-content:center; margin-top:14px;">
-        <button class="btn btn-primary" onclick="startPairs()">Jugar otra vez ▶</button>
-      </div>
-    </div>
-    <div class="board" id="board"></div>
-    <div class="row" style="justify-content:center; margin-top:18px;">
-      <button class="btn btn-ghost dark" onclick="startPairs()">🔀 Nuevo tablero</button>
-    </div>
-  </section>
-
-  <p class="foot">ProfGermandario · The Word Vault</p>
-</div>
-
-<div id="feedback" role="status"></div>
-
-<a class="wa-fab" href="https://wa.me/573197894038?text=%C2%A1Hola%20Prof.%20Germandario!%20Estoy%20en%20la%20Lecci%C3%B3n%206%20(vocabulario)%20y%20quiero%20m%C3%A1s%20info%20%F0%9F%99%8C"
-   target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"
-   style="bottom:calc(1.1rem + env(safe-area-inset-bottom)); right:1.1rem;">
-  <svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 4C9.96 4 5 8.95 5 15.02c0 2.4.77 4.62 2.08 6.43L5 28l6.74-2.03a11 11 0 0 0 4.3.87h.01C22.12 26.84 27 21.9 27 15.83 27 9.76 22.04 4 16.04 4Zm0 20.4h-.01a9.1 9.1 0 0 1-4.64-1.27l-.33-.2-3.86 1.16 1.18-3.76-.22-.35a9.06 9.06 0 0 1-1.38-4.81c0-5.02 4.1-9.1 9.13-9.1 2.44 0 4.73.95 6.45 2.67a9.06 9.06 0 0 1 2.68 6.44c0 5.02-4.1 9.1-9.13 9.1Zm5.01-6.81c-.27-.14-1.62-.8-1.87-.89-.25-.09-.43-.14-.62.14-.18.27-.71.89-.87 1.07-.16.18-.32.2-.59.07-.27-.14-1.16-.43-2.2-1.36-.81-.72-1.36-1.62-1.52-1.89-.16-.27-.02-.42.12-.55.12-.12.27-.32.41-.48.14-.16.18-.27.27-.46.09-.18.05-.34-.02-.48-.07-.14-.62-1.49-.85-2.04-.22-.53-.45-.46-.62-.47l-.53-.01c-.18 0-.48.07-.73.34-.25.27-.96.94-.96 2.29s.98 2.66 1.12 2.84c.14.18 1.93 2.95 4.68 4.13.65.28 1.16.45 1.56.58.66.21 1.25.18 1.72.11.52-.08 1.62-.66 1.85-1.3.23-.64.23-1.18.16-1.3-.07-.12-.25-.18-.52-.32Z"/></svg>
-  <span class="wa-label">WhatsApp</span>
-</a>
-
-<script>
-const WORDS = [
-  {"w": "the", "ipa": "/ðə/", "es": "el / la / los / las", "pos": "neutral"},
-  {"w": "name", "ipa": "/neɪm/", "es": "nombre", "pos": "neutral"},
-  {"w": "of", "ipa": "/əv/", "es": "de", "pos": "neutral"},
-  {"w": "very", "ipa": "/ˈveri/", "es": "muy", "pos": "adj"},
-  {"w": "to", "ipa": "/tuː/", "es": "a / para", "pos": "neutral"},
-  {"w": "through", "ipa": "/θruː/", "es": "a través de", "pos": "neutral"},
-  {"w": "and", "ipa": "/ænd/", "es": "y", "pos": "neutral"},
-  {"w": "just", "ipa": "/dʒʌst/", "es": "solo / apenas", "pos": "neutral"},
-  {"w": "a", "ipa": "/eɪ/", "es": "un / una", "pos": "neutral"},
-  {"w": "form", "ipa": "/fɔːrm/", "es": "forma / formulario", "pos": "neutral"},
-  {"w": "in", "ipa": "/ɪn/", "es": "en", "pos": "neutral"},
-  {"w": "much", "ipa": "/mʌtʃ/", "es": "mucho", "pos": "adj"},
-  {"w": "is", "ipa": "/ɪz/", "es": "es / está", "pos": "verb"},
-  {"w": "great", "ipa": "/ɡreɪt/", "es": "genial / grande", "pos": "adj"},
-  {"w": "it", "ipa": "/ɪt/", "es": "ello / lo", "pos": "neutral"},
-  {"w": "think", "ipa": "/θɪŋk/", "es": "pensar", "pos": "verb"},
-  {"w": "you", "ipa": "/juː/", "es": "tú / usted", "pos": "neutral"},
-  {"w": "say", "ipa": "/seɪ/", "es": "decir", "pos": "verb"},
-  {"w": "that", "ipa": "/ðæt/", "es": "ese / eso / que", "pos": "neutral"},
-  {"w": "help", "ipa": "/hɛlp/", "es": "ayudar", "pos": "verb"},
-  {"w": "he", "ipa": "/hiː/", "es": "él", "pos": "neutral"},
-  {"w": "low", "ipa": "/loʊ/", "es": "bajo", "pos": "adj"},
-  {"w": "was", "ipa": "/wɒz/", "es": "era / estaba", "pos": "verb"},
-  {"w": "line", "ipa": "/laɪn/", "es": "línea", "pos": "neutral"},
-  {"w": "for", "ipa": "/fɔːr/", "es": "para / por", "pos": "neutral"},
-  {"w": "before", "ipa": "/bɪˈfɔːr/", "es": "antes", "pos": "neutral"},
-  {"w": "on", "ipa": "/ɒn/", "es": "en / sobre", "pos": "neutral"},
-  {"w": "turn", "ipa": "/tɜːrn/", "es": "girar / turno", "pos": "verb"},
-  {"w": "are", "ipa": "/ɑːr/", "es": "son / están", "pos": "verb"},
-  {"w": "cause", "ipa": "/kɔːz/", "es": "causar / causa", "pos": "verb"},
-  {"w": "with", "ipa": "/wɪð/", "es": "con", "pos": "neutral"},
-  {"w": "same", "ipa": "/seɪm/", "es": "mismo", "pos": "adj"},
-  {"w": "as", "ipa": "/æz/", "es": "como / tan", "pos": "neutral"},
-  {"w": "mean", "ipa": "/miːn/", "es": "significar / significado", "pos": "verb"},
-  {"w": "I", "ipa": "/aɪ/", "es": "yo", "pos": "neutral"},
-  {"w": "differ", "ipa": "/ˈdɪfər/", "es": "diferir", "pos": "verb"},
-  {"w": "his", "ipa": "/hɪz/", "es": "su (de él)", "pos": "neutral"},
-  {"w": "move", "ipa": "/muːv/", "es": "mover / moverse", "pos": "verb"},
-  {"w": "they", "ipa": "/ðeɪ/", "es": "ellos / ellas", "pos": "neutral"},
-  {"w": "right", "ipa": "/raɪt/", "es": "correcto / derecho", "pos": "adj"},
-  {"w": "be", "ipa": "/biː/", "es": "ser / estar", "pos": "verb"},
-  {"w": "boy", "ipa": "/bɔɪ/", "es": "niño / chico", "pos": "neutral"},
-  {"w": "at", "ipa": "/æt/", "es": "en / a", "pos": "neutral"},
-  {"w": "old", "ipa": "/oʊld/", "es": "viejo / antiguo", "pos": "adj", "def": "having many years"},
-  {"w": "one", "ipa": "/wʌn/", "es": "uno", "pos": "neutral"},
-  {"w": "too", "ipa": "/tuː/", "es": "también / demasiado", "pos": "neutral"},
-  {"w": "have", "ipa": "/hæv/", "es": "tener", "pos": "verb"},
-  {"w": "does", "ipa": "/dʌz/", "es": "hace / (auxiliar)", "pos": "verb"},
-  {"w": "this", "ipa": "/ðɪs/", "es": "este / esta", "pos": "neutral"},
-  {"w": "tell", "ipa": "/tɛl/", "es": "decir / contar", "pos": "verb"},
-  {"w": "from", "ipa": "/frɒm/", "es": "de / desde", "pos": "neutral"},
-  {"w": "sentence", "ipa": "/ˈsentəns/", "es": "oración / frase", "pos": "neutral"},
-  {"w": "or", "ipa": "/ɔːr/", "es": "o", "pos": "neutral"},
-  {"w": "set", "ipa": "/sɛt/", "es": "establecer / conjunto", "pos": "verb"},
-  {"w": "had", "ipa": "/hæd/", "es": "tenía / había", "pos": "verb"},
-  {"w": "three", "ipa": "/θriː/", "es": "tres", "pos": "neutral"},
-  {"w": "by", "ipa": "/baɪ/", "es": "por / cerca de", "pos": "neutral"},
-  {"w": "want", "ipa": "/wɒnt/", "es": "querer", "pos": "verb"},
-  {"w": "hot", "ipa": "/hɒt/", "es": "caliente", "pos": "adj", "def": "having a high temperature"},
-  {"w": "air", "ipa": "/ɛr/", "es": "aire", "pos": "neutral"},
-  {"w": "but", "ipa": "/bʌt/", "es": "pero", "pos": "neutral"},
-  {"w": "well", "ipa": "/wɛl/", "es": "bien", "pos": "adj"},
-  {"w": "some", "ipa": "/sʌm/", "es": "algunos / un poco de", "pos": "neutral"},
-  {"w": "also", "ipa": "/ˈɔːlsoʊ/", "es": "también", "pos": "neutral"},
-  {"w": "what", "ipa": "/wʌt/", "es": "qué", "pos": "neutral"},
-  {"w": "play", "ipa": "/pleɪ/", "es": "jugar / tocar", "pos": "verb"},
-  {"w": "there", "ipa": "/ðɛr/", "es": "allí / hay", "pos": "neutral"},
-  {"w": "small", "ipa": "/smɔːl/", "es": "pequeño", "pos": "adj", "def": "little in size"},
-  {"w": "we", "ipa": "/wiː/", "es": "nosotros", "pos": "neutral"},
-  {"w": "end", "ipa": "/ɛnd/", "es": "fin / final", "pos": "neutral"},
-  {"w": "can", "ipa": "/kæn/", "es": "poder", "pos": "verb"},
-  {"w": "put", "ipa": "/pʊt/", "es": "poner", "pos": "verb"},
-  {"w": "out", "ipa": "/aʊt/", "es": "fuera / afuera", "pos": "neutral"},
-  {"w": "home", "ipa": "/hoʊm/", "es": "hogar / casa", "pos": "neutral"},
-  {"w": "other", "ipa": "/ˈʌðər/", "es": "otro", "pos": "neutral"},
-  {"w": "read", "ipa": "/riːd/", "es": "leer", "pos": "verb"},
-  {"w": "were", "ipa": "/wɜːr/", "es": "eran / estaban", "pos": "verb"},
-  {"w": "hand", "ipa": "/hænd/", "es": "mano", "pos": "neutral"},
-  {"w": "all", "ipa": "/ɔːl/", "es": "todo / todos", "pos": "neutral"},
-  {"w": "port", "ipa": "/pɔːrt/", "es": "puerto", "pos": "neutral"},
-  {"w": "your", "ipa": "/jɔːr/", "es": "tu / su", "pos": "neutral"},
-  {"w": "large", "ipa": "/lɑːrdʒ/", "es": "grande", "pos": "adj"},
-  {"w": "when", "ipa": "/wɛn/", "es": "cuando", "pos": "neutral"},
-  {"w": "spell", "ipa": "/spɛl/", "es": "deletrear", "pos": "verb"},
-  {"w": "up", "ipa": "/ʌp/", "es": "arriba", "pos": "neutral"},
-  {"w": "add", "ipa": "/æd/", "es": "agregar / sumar", "pos": "verb"},
-  {"w": "use", "ipa": "/juːz/", "es": "usar", "pos": "verb"},
-  {"w": "even", "ipa": "/ˈiːvən/", "es": "incluso / par", "pos": "adj"},
-  {"w": "word", "ipa": "/wɜːrd/", "es": "palabra", "pos": "neutral"},
-  {"w": "land", "ipa": "/lænd/", "es": "tierra / terreno", "pos": "neutral"},
-  {"w": "how", "ipa": "/haʊ/", "es": "cómo", "pos": "neutral"},
-  {"w": "here", "ipa": "/hɪr/", "es": "aquí", "pos": "neutral"},
-  {"w": "said", "ipa": "/sɛd/", "es": "dijo / dije", "pos": "verb"},
-  {"w": "must", "ipa": "/mʌst/", "es": "deber / tener que", "pos": "neutral"},
-  {"w": "an", "ipa": "/æn/", "es": "un / una", "pos": "neutral"},
-  {"w": "big", "ipa": "/bɪɡ/", "es": "grande", "pos": "adj", "def": "large in size"},
-  {"w": "each", "ipa": "/iːtʃ/", "es": "cada", "pos": "neutral"},
-  {"w": "high", "ipa": "/haɪ/", "es": "alto / elevado", "pos": "adj"},
-  {"w": "she", "ipa": "/ʃiː/", "es": "ella", "pos": "neutral"},
-  {"w": "such", "ipa": "/sʌtʃ/", "es": "tal / semejante", "pos": "neutral"},
-  {"w": "which", "ipa": "/wɪtʃ/", "es": "cuál / que", "pos": "neutral"},
-  {"w": "follow", "ipa": "/ˈfɒloʊ/", "es": "seguir", "pos": "verb"},
-  {"w": "do", "ipa": "/duː/", "es": "hacer", "pos": "verb"},
-  {"w": "act", "ipa": "/ækt/", "es": "actuar / acto", "pos": "verb"},
-  {"w": "their", "ipa": "/ðɛr/", "es": "su (de ellos)", "pos": "neutral"},
-  {"w": "why", "ipa": "/waɪ/", "es": "por qué", "pos": "neutral"},
-  {"w": "time", "ipa": "/taɪm/", "es": "tiempo / hora", "pos": "neutral"},
-  {"w": "ask", "ipa": "/æsk/", "es": "preguntar / pedir", "pos": "verb"},
-  {"w": "if", "ipa": "/ɪf/", "es": "si", "pos": "neutral"},
-  {"w": "men", "ipa": "/mɛn/", "es": "hombres", "pos": "neutral"},
-  {"w": "will", "ipa": "/wɪl/", "es": "voluntad / (futuro)", "pos": "neutral"},
-  {"w": "change", "ipa": "/tʃeɪndʒ/", "es": "cambiar", "pos": "verb"},
-  {"w": "way", "ipa": "/weɪ/", "es": "camino / manera", "pos": "neutral"},
-  {"w": "went", "ipa": "/wɛnt/", "es": "fue / fui", "pos": "verb"},
-  {"w": "about", "ipa": "/əˈbaʊt/", "es": "sobre / acerca de", "pos": "neutral"},
-  {"w": "light", "ipa": "/laɪt/", "es": "luz / ligero", "pos": "adj"},
-  {"w": "many", "ipa": "/ˈmɛni/", "es": "muchos", "pos": "adj"},
-  {"w": "kind", "ipa": "/kaɪnd/", "es": "amable / tipo", "pos": "adj", "def": "caring and nice"},
-  {"w": "then", "ipa": "/ðɛn/", "es": "entonces / luego", "pos": "neutral"},
-  {"w": "off", "ipa": "/ɒf/", "es": "fuera / apagado", "pos": "neutral"},
-  {"w": "them", "ipa": "/ðɛm/", "es": "los / les / ellos", "pos": "neutral"},
-  {"w": "need", "ipa": "/niːd/", "es": "necesitar", "pos": "verb"},
-  {"w": "would", "ipa": "/wʊd/", "es": "condicional / (modal)", "pos": "neutral"},
-  {"w": "house", "ipa": "/haʊs/", "es": "casa", "pos": "neutral"},
-  {"w": "write", "ipa": "/raɪt/", "es": "escribir", "pos": "verb"},
-  {"w": "picture", "ipa": "/ˈpɪktʃər/", "es": "imagen / foto", "pos": "neutral"},
-  {"w": "like", "ipa": "/laɪk/", "es": "gustar / como", "pos": "neutral"},
-  {"w": "try", "ipa": "/traɪ/", "es": "intentar", "pos": "verb"},
-  {"w": "so", "ipa": "/soʊ/", "es": "así que / tan", "pos": "neutral"},
-  {"w": "us", "ipa": "/ʌs/", "es": "nos / nosotros", "pos": "neutral"},
-  {"w": "these", "ipa": "/ðiːz/", "es": "estos / estas", "pos": "neutral"},
-  {"w": "again", "ipa": "/əˈɡɛn/", "es": "de nuevo / otra vez", "pos": "neutral"},
-  {"w": "her", "ipa": "/hɜːr/", "es": "su (de ella) / la", "pos": "neutral"},
-  {"w": "animal", "ipa": "/ˈænɪməl/", "es": "animal", "pos": "neutral"},
-  {"w": "long", "ipa": "/lɔːŋ/", "es": "largo", "pos": "adj"},
-  {"w": "point", "ipa": "/pɔɪnt/", "es": "punto / señalar", "pos": "neutral"},
-  {"w": "make", "ipa": "/meɪk/", "es": "hacer / crear", "pos": "verb"},
-  {"w": "mother", "ipa": "/ˈmʌðər/", "es": "madre", "pos": "neutral"},
-  {"w": "thing", "ipa": "/θɪŋ/", "es": "cosa", "pos": "neutral"},
-  {"w": "world", "ipa": "/wɜːrld/", "es": "mundo", "pos": "neutral"},
-  {"w": "see", "ipa": "/siː/", "es": "ver", "pos": "verb"},
-  {"w": "near", "ipa": "/nɪr/", "es": "cerca", "pos": "adj"},
-  {"w": "him", "ipa": "/hɪm/", "es": "lo / le / él", "pos": "neutral"},
-  {"w": "build", "ipa": "/bɪld/", "es": "construir", "pos": "verb"},
-  {"w": "two", "ipa": "/tuː/", "es": "dos", "pos": "neutral"},
-  {"w": "self", "ipa": "/sɛlf/", "es": "uno mismo", "pos": "neutral"},
-  {"w": "has", "ipa": "/hæz/", "es": "tiene / ha", "pos": "verb"},
-  {"w": "earth", "ipa": "/ɜːrθ/", "es": "tierra", "pos": "neutral"},
-  {"w": "look", "ipa": "/lʊk/", "es": "mirar", "pos": "verb"},
-  {"w": "father", "ipa": "/ˈfɑːðər/", "es": "padre", "pos": "neutral"},
-  {"w": "more", "ipa": "/mɔːr/", "es": "más", "pos": "neutral"},
-  {"w": "head", "ipa": "/hɛd/", "es": "cabeza", "pos": "neutral"},
-  {"w": "day", "ipa": "/deɪ/", "es": "día", "pos": "neutral"},
-  {"w": "stand", "ipa": "/stænd/", "es": "pararse / estar de pie", "pos": "verb"},
-  {"w": "could", "ipa": "/kʊd/", "es": "podría / podía", "pos": "neutral"},
-  {"w": "own", "ipa": "/oʊn/", "es": "propio", "pos": "adj"},
-  {"w": "go", "ipa": "/ɡoʊ/", "es": "ir", "pos": "verb"},
-  {"w": "page", "ipa": "/peɪdʒ/", "es": "página", "pos": "neutral"},
-  {"w": "come", "ipa": "/kʌm/", "es": "venir", "pos": "verb"},
-  {"w": "should", "ipa": "/ʃʊd/", "es": "debería", "pos": "neutral"},
-  {"w": "did", "ipa": "/dɪd/", "es": "hizo / hice", "pos": "verb"},
-  {"w": "country", "ipa": "/ˈkʌntri/", "es": "país", "pos": "neutral"},
-  {"w": "my", "ipa": "/maɪ/", "es": "mi", "pos": "neutral"},
-  {"w": "found", "ipa": "/faʊnd/", "es": "encontró / encontré", "pos": "verb"},
-  {"w": "sound", "ipa": "/saʊnd/", "es": "sonido", "pos": "neutral"},
-  {"w": "answer", "ipa": "/ˈænsər/", "es": "responder / respuesta", "pos": "verb"},
-  {"w": "no", "ipa": "/noʊ/", "es": "no", "pos": "neutral"},
-  {"w": "school", "ipa": "/skuːl/", "es": "escuela", "pos": "neutral"},
-  {"w": "most", "ipa": "/moʊst/", "es": "la mayoría / más", "pos": "adj"},
-  {"w": "grow", "ipa": "/ɡroʊ/", "es": "crecer", "pos": "verb"},
-  {"w": "number", "ipa": "/ˈnʌmbər/", "es": "número", "pos": "neutral"},
-  {"w": "study", "ipa": "/ˈstʌdi/", "es": "estudiar", "pos": "verb"},
-  {"w": "who", "ipa": "/huː/", "es": "quién", "pos": "neutral"},
-  {"w": "still", "ipa": "/stɪl/", "es": "todavía / quieto", "pos": "adj"},
-  {"w": "over", "ipa": "/ˈoʊvər/", "es": "sobre / encima", "pos": "neutral"},
-  {"w": "learn", "ipa": "/lɜːrn/", "es": "aprender", "pos": "verb"},
-  {"w": "know", "ipa": "/noʊ/", "es": "saber / conocer", "pos": "verb"},
-  {"w": "plant", "ipa": "/plænt/", "es": "planta", "pos": "neutral"},
-  {"w": "water", "ipa": "/ˈwɔːtər/", "es": "agua", "pos": "neutral"},
-  {"w": "cover", "ipa": "/ˈkʌvər/", "es": "cubrir / tapa", "pos": "verb"},
-  {"w": "than", "ipa": "/ðæn/", "es": "que (comparación)", "pos": "neutral"},
-  {"w": "food", "ipa": "/fuːd/", "es": "comida", "pos": "neutral"},
-  {"w": "call", "ipa": "/kɔːl/", "es": "llamar", "pos": "verb"},
-  {"w": "sun", "ipa": "/sʌn/", "es": "sol", "pos": "neutral"},
-  {"w": "first", "ipa": "/fɜːrst/", "es": "primero", "pos": "adj"},
-  {"w": "four", "ipa": "/fɔːr/", "es": "cuatro", "pos": "neutral"},
-  {"w": "people", "ipa": "/ˈpiːpəl/", "es": "gente / personas", "pos": "neutral"},
-  {"w": "thought", "ipa": "/θɔːt/", "es": "pensamiento / pensó", "pos": "neutral"},
-  {"w": "may", "ipa": "/meɪ/", "es": "mayo / poder (permiso)", "pos": "neutral"},
-  {"w": "let", "ipa": "/lɛt/", "es": "dejar / permitir", "pos": "verb"},
-  {"w": "down", "ipa": "/daʊn/", "es": "abajo", "pos": "neutral"},
-  {"w": "keep", "ipa": "/kiːp/", "es": "mantener / guardar", "pos": "verb"},
-  {"w": "side", "ipa": "/saɪd/", "es": "lado", "pos": "neutral"},
-  {"w": "eye", "ipa": "/aɪ/", "es": "ojo", "pos": "neutral"},
-  {"w": "been", "ipa": "/bɪn/", "es": "sido / estado", "pos": "verb"},
-  {"w": "never", "ipa": "/ˈnɛvər/", "es": "nunca", "pos": "adj"},
-  {"w": "now", "ipa": "/naʊ/", "es": "ahora", "pos": "neutral"},
-  {"w": "last", "ipa": "/læst/", "es": "último / pasado", "pos": "adj"},
-  {"w": "find", "ipa": "/faɪnd/", "es": "encontrar", "pos": "verb"},
-  {"w": "door", "ipa": "/dɔːr/", "es": "puerta", "pos": "neutral"},
-  {"w": "any", "ipa": "/ˈɛni/", "es": "cualquier / algún", "pos": "neutral"},
-  {"w": "between", "ipa": "/bɪˈtwiːn/", "es": "entre", "pos": "neutral"},
-  {"w": "new", "ipa": "/njuː/", "es": "nuevo", "pos": "adj", "def": "recently made or not old"},
-  {"w": "city", "ipa": "/ˈsɪti/", "es": "ciudad", "pos": "neutral"},
-  {"w": "work", "ipa": "/wɜːrk/", "es": "trabajar / trabajo", "pos": "verb"},
-  {"w": "tree", "ipa": "/triː/", "es": "árbol", "pos": "neutral"},
-  {"w": "part", "ipa": "/pɑːrt/", "es": "parte", "pos": "neutral"},
-  {"w": "cross", "ipa": "/krɒs/", "es": "cruzar", "pos": "verb"},
-  {"w": "take", "ipa": "/teɪk/", "es": "tomar / llevar", "pos": "verb"},
-  {"w": "since", "ipa": "/sɪns/", "es": "desde / ya que", "pos": "neutral"},
-  {"w": "get", "ipa": "/ɡɛt/", "es": "obtener / conseguir", "pos": "verb"},
-  {"w": "hard", "ipa": "/hɑːrd/", "es": "duro / difícil", "pos": "adj", "def": "not soft"},
-  {"w": "place", "ipa": "/pleɪs/", "es": "lugar", "pos": "neutral"},
-  {"w": "start", "ipa": "/stɑːrt/", "es": "empezar", "pos": "verb"},
-  {"w": "made", "ipa": "/meɪd/", "es": "hizo / hecho", "pos": "verb"},
-  {"w": "might", "ipa": "/maɪt/", "es": "podría / poder", "pos": "neutral"},
-  {"w": "live", "ipa": "/lɪv/", "es": "vivir", "pos": "verb"},
-  {"w": "story", "ipa": "/ˈstɔːri/", "es": "historia / cuento", "pos": "neutral"},
-  {"w": "where", "ipa": "/wɛr/", "es": "donde", "pos": "neutral"},
-  {"w": "saw", "ipa": "/sɔː/", "es": "vio / vi", "pos": "verb"},
-  {"w": "after", "ipa": "/ˈæftər/", "es": "después", "pos": "neutral"},
-  {"w": "far", "ipa": "/fɑːr/", "es": "lejos", "pos": "adj"},
-  {"w": "back", "ipa": "/bæk/", "es": "atrás / espalda", "pos": "neutral"},
-  {"w": "sea", "ipa": "/siː/", "es": "mar", "pos": "neutral"},
-  {"w": "little", "ipa": "/ˈlɪtəl/", "es": "pequeño / poco", "pos": "adj"},
-  {"w": "draw", "ipa": "/drɔː/", "es": "dibujar", "pos": "verb"},
-  {"w": "only", "ipa": "/ˈoʊnli/", "es": "solo / únicamente", "pos": "neutral"},
-  {"w": "left", "ipa": "/lɛft/", "es": "izquierda / izquierdo", "pos": "adj"},
-  {"w": "round", "ipa": "/raʊnd/", "es": "redondo", "pos": "adj"},
-  {"w": "late", "ipa": "/leɪt/", "es": "tarde / tardío", "pos": "adj"},
-  {"w": "man", "ipa": "/mæn/", "es": "hombre", "pos": "neutral"},
-  {"w": "run", "ipa": "/rʌn/", "es": "correr", "pos": "verb"},
-  {"w": "year", "ipa": "/jɪr/", "es": "año", "pos": "neutral"},
-  {"w": "don't", "ipa": "/doʊnt/", "es": "no (negación)", "pos": "neutral"},
-  {"w": "came", "ipa": "/keɪm/", "es": "vino / vine", "pos": "verb"},
-  {"w": "while", "ipa": "/waɪl/", "es": "mientras", "pos": "neutral"},
-  {"w": "show", "ipa": "/ʃoʊ/", "es": "mostrar", "pos": "verb"},
-  {"w": "press", "ipa": "/prɛs/", "es": "presionar / prensa", "pos": "verb"},
-  {"w": "every", "ipa": "/ˈɛvri/", "es": "cada / todo", "pos": "adj"},
-  {"w": "close", "ipa": "/kloʊz/", "es": "cerrar", "pos": "verb"},
-  {"w": "good", "ipa": "/ɡʊd/", "es": "bueno", "pos": "adj", "def": "nice, useful, or right"},
-  {"w": "night", "ipa": "/naɪt/", "es": "noche", "pos": "neutral"},
-  {"w": "me", "ipa": "/miː/", "es": "me / mí", "pos": "neutral"},
-  {"w": "real", "ipa": "/riːl/", "es": "real / verdadero", "pos": "adj"},
-  {"w": "give", "ipa": "/ɡɪv/", "es": "dar", "pos": "verb"},
-  {"w": "life", "ipa": "/laɪf/", "es": "vida", "pos": "neutral"},
-  {"w": "our", "ipa": "/aʊr/", "es": "nuestro", "pos": "neutral"},
-  {"w": "few", "ipa": "/fjuː/", "es": "pocos", "pos": "adj"},
-  {"w": "under", "ipa": "/ˈʌndər/", "es": "bajo / debajo", "pos": "neutral"},
-  {"w": "open", "ipa": "/ˈoʊpən/", "es": "abrir", "pos": "verb"},
-  {"w": "ten", "ipa": "/tɛn/", "es": "diez", "pos": "neutral"},
-  {"w": "seem", "ipa": "/siːm/", "es": "parecer", "pos": "verb"},
-  {"w": "simple", "ipa": "/ˈsɪmpəl/", "es": "simple / sencillo", "pos": "adj"},
-  {"w": "together", "ipa": "/təˈɡɛðər/", "es": "juntos", "pos": "neutral"},
-  {"w": "several", "ipa": "/ˈsɛvərəl/", "es": "varios", "pos": "neutral"},
-  {"w": "next", "ipa": "/nɛkst/", "es": "próximo / siguiente", "pos": "neutral"},
-  {"w": "vowel", "ipa": "/ˈvaʊəl/", "es": "vocal", "pos": "neutral"},
-  {"w": "white", "ipa": "/waɪt/", "es": "blanco", "pos": "adj"},
-  {"w": "toward", "ipa": "/tɔːrd/", "es": "hacia", "pos": "neutral"},
-  {"w": "children", "ipa": "/ˈtʃɪldrən/", "es": "niños / hijos", "pos": "neutral"},
-  {"w": "war", "ipa": "/wɔːr/", "es": "guerra", "pos": "neutral"},
-  {"w": "begin", "ipa": "/bɪˈɡɪn/", "es": "comenzar", "pos": "verb"},
-  {"w": "lay", "ipa": "/leɪ/", "es": "poner / yacer", "pos": "verb"},
-  {"w": "got", "ipa": "/ɡɒt/", "es": "obtuvo / conseguí", "pos": "verb"},
-  {"w": "against", "ipa": "/əˈɡɛnst/", "es": "contra", "pos": "neutral"},
-  {"w": "walk", "ipa": "/wɔːk/", "es": "caminar", "pos": "verb"},
-  {"w": "pattern", "ipa": "/ˈpætərn/", "es": "patrón", "pos": "neutral"},
-  {"w": "example", "ipa": "/ɪɡˈzæmpəl/", "es": "ejemplo", "pos": "neutral"},
-  {"w": "slow", "ipa": "/sloʊ/", "es": "lento", "pos": "adj"},
-  {"w": "ease", "ipa": "/iːz/", "es": "facilidad", "pos": "neutral"},
-  {"w": "center", "ipa": "/ˈsɛntər/", "es": "centro", "pos": "neutral"},
-  {"w": "paper", "ipa": "/ˈpeɪpər/", "es": "papel", "pos": "neutral"},
-  {"w": "love", "ipa": "/lʌv/", "es": "amar / amor", "pos": "verb"},
-  {"w": "often", "ipa": "/ˈɔːfən/", "es": "a menudo", "pos": "adj"},
-  {"w": "person", "ipa": "/ˈpɜːrsən/", "es": "persona", "pos": "neutral"},
-  {"w": "always", "ipa": "/ˈɔːlweɪz/", "es": "siempre", "pos": "neutral"},
-  {"w": "money", "ipa": "/ˈmʌni/", "es": "dinero", "pos": "neutral"},
-  {"w": "music", "ipa": "/ˈmjuːzɪk/", "es": "música", "pos": "neutral"},
-  {"w": "serve", "ipa": "/sɜːrv/", "es": "servir", "pos": "verb"},
-  {"w": "those", "ipa": "/ðoʊz/", "es": "esos / esas", "pos": "neutral"},
-  {"w": "appear", "ipa": "/əˈpɪr/", "es": "aparecer", "pos": "verb"},
-  {"w": "both", "ipa": "/boʊθ/", "es": "ambos", "pos": "neutral"},
-  {"w": "road", "ipa": "/roʊd/", "es": "camino / carretera", "pos": "neutral"},
-  {"w": "mark", "ipa": "/mɑːrk/", "es": "marca / marcar", "pos": "neutral"},
-  {"w": "map", "ipa": "/mæp/", "es": "mapa", "pos": "neutral"},
-  {"w": "book", "ipa": "/bʊk/", "es": "libro", "pos": "neutral"},
-  {"w": "science", "ipa": "/ˈsaɪəns/", "es": "ciencia", "pos": "neutral"},
-  {"w": "letter", "ipa": "/ˈlɛtər/", "es": "carta / letra", "pos": "neutral"},
-  {"w": "rule", "ipa": "/ruːl/", "es": "regla", "pos": "neutral"},
-  {"w": "until", "ipa": "/ənˈtɪl/", "es": "hasta", "pos": "neutral"},
-  {"w": "govern", "ipa": "/ˈɡʌvərn/", "es": "gobernar", "pos": "verb"},
-  {"w": "mile", "ipa": "/maɪl/", "es": "milla", "pos": "neutral"},
-  {"w": "pull", "ipa": "/pʊl/", "es": "jalar / halar", "pos": "verb"},
-  {"w": "river", "ipa": "/ˈrɪvər/", "es": "río", "pos": "neutral"},
-  {"w": "cold", "ipa": "/koʊld/", "es": "frío", "pos": "adj", "def": "having a low temperature"},
-  {"w": "car", "ipa": "/kɑːr/", "es": "coche / carro", "pos": "neutral"},
-  {"w": "notice", "ipa": "/ˈnoʊtɪs/", "es": "notar / aviso", "pos": "verb"},
-  {"w": "feet", "ipa": "/fiːt/", "es": "pies", "pos": "neutral"},
-  {"w": "voice", "ipa": "/vɔɪs/", "es": "voz", "pos": "neutral"},
-  {"w": "care", "ipa": "/kɛr/", "es": "cuidar / importar", "pos": "verb"},
-  {"w": "fall", "ipa": "/fɔːl/", "es": "caer", "pos": "verb"},
-  {"w": "second", "ipa": "/ˈsɛkənd/", "es": "segundo", "pos": "adj"},
-  {"w": "power", "ipa": "/ˈpaʊər/", "es": "poder / fuerza", "pos": "neutral"},
-  {"w": "group", "ipa": "/ɡruːp/", "es": "grupo", "pos": "neutral"},
-  {"w": "town", "ipa": "/taʊn/", "es": "pueblo / ciudad", "pos": "neutral"},
-  {"w": "carry", "ipa": "/ˈkæri/", "es": "cargar / llevar", "pos": "verb"},
-  {"w": "fine", "ipa": "/faɪn/", "es": "bien / fino", "pos": "adj"},
-  {"w": "took", "ipa": "/tʊk/", "es": "tomó / tomé", "pos": "verb"},
-  {"w": "certain", "ipa": "/ˈsɜːrtən/", "es": "cierto / seguro", "pos": "adj"},
-  {"w": "rain", "ipa": "/reɪn/", "es": "lluvia", "pos": "neutral"},
-  {"w": "fly", "ipa": "/flaɪ/", "es": "volar", "pos": "verb"},
-  {"w": "eat", "ipa": "/iːt/", "es": "comer", "pos": "verb"},
-  {"w": "unit", "ipa": "/ˈjuːnɪt/", "es": "unidad", "pos": "neutral"},
-  {"w": "room", "ipa": "/ruːm/", "es": "cuarto / habitación", "pos": "neutral"},
-  {"w": "lead", "ipa": "/liːd/", "es": "liderar / guiar", "pos": "verb"},
-  {"w": "friend", "ipa": "/frɛnd/", "es": "amigo", "pos": "neutral"},
-  {"w": "cry", "ipa": "/kraɪ/", "es": "llorar / gritar", "pos": "verb"},
-  {"w": "began", "ipa": "/bɪˈɡæn/", "es": "comenzó / comencé", "pos": "verb"},
-  {"w": "dark", "ipa": "/dɑːrk/", "es": "oscuro", "pos": "adj", "def": "with little light"},
-  {"w": "idea", "ipa": "/aɪˈdɪə/", "es": "idea", "pos": "neutral"},
-  {"w": "machine", "ipa": "/məˈʃiːn/", "es": "máquina", "pos": "neutral"},
-  {"w": "fish", "ipa": "/fɪʃ/", "es": "pez / pescado", "pos": "neutral"},
-  {"w": "note", "ipa": "/noʊt/", "es": "anotar / nota", "pos": "verb"},
-  {"w": "mountain", "ipa": "/ˈmaʊntən/", "es": "montaña", "pos": "neutral"},
-  {"w": "wait", "ipa": "/weɪt/", "es": "esperar", "pos": "verb"},
-  {"w": "stop", "ipa": "/stɒp/", "es": "parar / detener", "pos": "verb"},
-  {"w": "north", "ipa": "/nɔːrθ/", "es": "norte", "pos": "neutral"},
-  {"w": "plan", "ipa": "/plæn/", "es": "plan / planear", "pos": "neutral"},
-  {"w": "once", "ipa": "/wʌns/", "es": "una vez", "pos": "neutral"},
-  {"w": "figure", "ipa": "/ˈfɪɡjər/", "es": "figura / cifra", "pos": "neutral"},
-  {"w": "base", "ipa": "/beɪs/", "es": "base", "pos": "neutral"},
-  {"w": "star", "ipa": "/stɑːr/", "es": "estrella", "pos": "neutral"},
-  {"w": "hear", "ipa": "/hɪr/", "es": "escuchar / oír", "pos": "verb"},
-  {"w": "box", "ipa": "/bɒks/", "es": "caja", "pos": "neutral"},
-  {"w": "horse", "ipa": "/hɔːrs/", "es": "caballo", "pos": "neutral"},
-  {"w": "noun", "ipa": "/naʊn/", "es": "sustantivo", "pos": "neutral"},
-  {"w": "cut", "ipa": "/kʌt/", "es": "cortar", "pos": "verb"},
-  {"w": "field", "ipa": "/fiːld/", "es": "campo", "pos": "neutral"},
-  {"w": "sure", "ipa": "/ʃʊr/", "es": "seguro", "pos": "adj"},
-  {"w": "rest", "ipa": "/rɛst/", "es": "descansar / resto", "pos": "verb"},
-  {"w": "watch", "ipa": "/wɒtʃ/", "es": "observar / reloj", "pos": "verb"},
-  {"w": "correct", "ipa": "/kəˈrɛkt/", "es": "correcto", "pos": "adj"},
-  {"w": "color", "ipa": "/ˈkʌlər/", "es": "color", "pos": "neutral"},
-  {"w": "able", "ipa": "/ˈeɪbəl/", "es": "capaz", "pos": "adj"},
-  {"w": "face", "ipa": "/feɪs/", "es": "cara", "pos": "neutral"},
-  {"w": "pound", "ipa": "/paʊnd/", "es": "libra", "pos": "neutral"},
-  {"w": "wood", "ipa": "/wʊd/", "es": "madera", "pos": "neutral"},
-  {"w": "done", "ipa": "/dʌn/", "es": "hecho / listo", "pos": "adj"},
-  {"w": "main", "ipa": "/meɪn/", "es": "principal", "pos": "adj"},
-  {"w": "beauty", "ipa": "/ˈbjuːti/", "es": "belleza", "pos": "neutral"},
-  {"w": "enough", "ipa": "/ɪˈnʌf/", "es": "suficiente", "pos": "adj"},
-  {"w": "drive", "ipa": "/draɪv/", "es": "conducir / manejar", "pos": "verb"},
-  {"w": "plain", "ipa": "/pleɪn/", "es": "simple / llanura", "pos": "adj"},
-  {"w": "stood", "ipa": "/stʊd/", "es": "estuvo de pie", "pos": "verb"},
-  {"w": "girl", "ipa": "/ɡɜːrl/", "es": "niña / chica", "pos": "neutral"},
-  {"w": "contain", "ipa": "/kənˈteɪn/", "es": "contener", "pos": "verb"},
-  {"w": "usual", "ipa": "/ˈjuːʒuəl/", "es": "usual / habitual", "pos": "adj"},
-  {"w": "front", "ipa": "/frʌnt/", "es": "frente", "pos": "neutral"},
-  {"w": "young", "ipa": "/jʌŋ/", "es": "joven", "pos": "adj", "def": "not old"},
-  {"w": "teach", "ipa": "/tiːtʃ/", "es": "enseñar", "pos": "verb"},
-  {"w": "ready", "ipa": "/ˈrɛdi/", "es": "listo", "pos": "adj"},
-  {"w": "week", "ipa": "/wiːk/", "es": "semana", "pos": "neutral"},
-  {"w": "above", "ipa": "/əˈbʌv/", "es": "arriba / encima", "pos": "neutral"},
-  {"w": "final", "ipa": "/ˈfaɪnəl/", "es": "final", "pos": "adj"},
-  {"w": "ever", "ipa": "/ˈɛvər/", "es": "alguna vez / jamás", "pos": "neutral"},
-  {"w": "gave", "ipa": "/ɡeɪv/", "es": "dio / di", "pos": "verb"},
-  {"w": "red", "ipa": "/rɛd/", "es": "rojo", "pos": "adj"},
-  {"w": "green", "ipa": "/ɡriːn/", "es": "verde", "pos": "adj"},
-  {"w": "list", "ipa": "/lɪst/", "es": "lista", "pos": "neutral"},
-  {"w": "though", "ipa": "/ðoʊ/", "es": "aunque", "pos": "neutral"},
-  {"w": "quick", "ipa": "/kwɪk/", "es": "rápido", "pos": "adj"},
-  {"w": "feel", "ipa": "/fiːl/", "es": "sentir", "pos": "verb"},
-  {"w": "develop", "ipa": "/dɪˈvɛləp/", "es": "desarrollar", "pos": "verb"},
-  {"w": "talk", "ipa": "/tɔːk/", "es": "hablar / conversar", "pos": "verb"},
-  {"w": "sleep", "ipa": "/sliːp/", "es": "dormir", "pos": "verb"},
-  {"w": "bird", "ipa": "/bɜːrd/", "es": "pájaro", "pos": "neutral"},
-  {"w": "warm", "ipa": "/wɔːrm/", "es": "cálido / tibio", "pos": "adj", "def": "a little hot"},
-  {"w": "soon", "ipa": "/suːn/", "es": "pronto", "pos": "neutral"},
-  {"w": "free", "ipa": "/friː/", "es": "libre / gratis", "pos": "adj"},
-  {"w": "body", "ipa": "/ˈbɒdi/", "es": "cuerpo", "pos": "neutral"},
-  {"w": "minute", "ipa": "/ˈmɪnɪt/", "es": "minuto", "pos": "neutral"},
-  {"w": "dog", "ipa": "/dɒɡ/", "es": "perro", "pos": "neutral"},
-  {"w": "strong", "ipa": "/strɒŋ/", "es": "fuerte", "pos": "adj", "def": "having much power"},
-  {"w": "family", "ipa": "/ˈfæməli/", "es": "familia", "pos": "neutral"},
-  {"w": "special", "ipa": "/ˈspɛʃəl/", "es": "especial", "pos": "adj"},
-  {"w": "direct", "ipa": "/dɪˈrɛkt/", "es": "dirigir / directo", "pos": "verb"},
-  {"w": "mind", "ipa": "/maɪnd/", "es": "mente", "pos": "neutral"},
-  {"w": "pose", "ipa": "/poʊz/", "es": "posar / plantear", "pos": "verb"},
-  {"w": "behind", "ipa": "/bɪˈhaɪnd/", "es": "detrás", "pos": "neutral"},
-  {"w": "leave", "ipa": "/liːv/", "es": "dejar / irse", "pos": "verb"},
-  {"w": "clear", "ipa": "/klɪr/", "es": "claro", "pos": "adj"},
-  {"w": "song", "ipa": "/sɒŋ/", "es": "canción", "pos": "neutral"},
-  {"w": "tail", "ipa": "/teɪl/", "es": "cola", "pos": "neutral"},
-  {"w": "measure", "ipa": "/ˈmɛʒər/", "es": "medir", "pos": "verb"},
-  {"w": "produce", "ipa": "/prəˈdjuːs/", "es": "producir", "pos": "verb"},
-  {"w": "state", "ipa": "/steɪt/", "es": "estado", "pos": "neutral"},
-  {"w": "fact", "ipa": "/fækt/", "es": "hecho", "pos": "neutral"},
-  {"w": "product", "ipa": "/ˈprɒdəkt/", "es": "producto", "pos": "neutral"},
-  {"w": "street", "ipa": "/striːt/", "es": "calle", "pos": "neutral"},
-  {"w": "black", "ipa": "/blæk/", "es": "negro", "pos": "adj"},
-  {"w": "inch", "ipa": "/ɪntʃ/", "es": "pulgada", "pos": "neutral"},
-  {"w": "short", "ipa": "/ʃɔːrt/", "es": "corto / bajo", "pos": "adj", "def": "not tall"},
-  {"w": "lot", "ipa": "/lɒt/", "es": "mucho / lote", "pos": "neutral"},
-  {"w": "numeral", "ipa": "/ˈnjuːmərəl/", "es": "numeral", "pos": "neutral"},
-  {"w": "nothing", "ipa": "/ˈnʌθɪŋ/", "es": "nada", "pos": "neutral"},
-  {"w": "class", "ipa": "/klæs/", "es": "clase", "pos": "neutral"},
-  {"w": "course", "ipa": "/kɔːrs/", "es": "curso / por supuesto", "pos": "neutral"},
-  {"w": "wind", "ipa": "/wɪnd/", "es": "viento", "pos": "neutral"},
-  {"w": "stay", "ipa": "/steɪ/", "es": "quedarse", "pos": "verb"},
-  {"w": "question", "ipa": "/ˈkwɛstʃən/", "es": "pregunta", "pos": "neutral"},
-  {"w": "wheel", "ipa": "/wiːl/", "es": "rueda", "pos": "neutral"},
-  {"w": "happen", "ipa": "/ˈhæpən/", "es": "ocurrir / pasar", "pos": "verb"},
-  {"w": "full", "ipa": "/fʊl/", "es": "lleno", "pos": "adj"},
-  {"w": "complete", "ipa": "/kəmˈpliːt/", "es": "completo", "pos": "adj"},
-  {"w": "force", "ipa": "/fɔːrs/", "es": "fuerza", "pos": "neutral"},
-  {"w": "ship", "ipa": "/ʃɪp/", "es": "barco", "pos": "neutral"},
-  {"w": "blue", "ipa": "/bluː/", "es": "azul", "pos": "adj"},
-  {"w": "area", "ipa": "/ˈɛriə/", "es": "área / zona", "pos": "neutral"},
-  {"w": "object", "ipa": "/ˈɒbdʒɪkt/", "es": "objeto", "pos": "neutral"},
-  {"w": "half", "ipa": "/hæf/", "es": "mitad", "pos": "adj"},
-  {"w": "decide", "ipa": "/dɪˈsaɪd/", "es": "decidir", "pos": "verb"},
-  {"w": "rock", "ipa": "/rɒk/", "es": "roca", "pos": "neutral"},
-  {"w": "surface", "ipa": "/ˈsɜːrfɪs/", "es": "superficie", "pos": "neutral"},
-  {"w": "order", "ipa": "/ˈɔːrdər/", "es": "orden / pedir", "pos": "neutral"},
-  {"w": "deep", "ipa": "/diːp/", "es": "profundo", "pos": "adj"},
-  {"w": "fire", "ipa": "/faɪər/", "es": "fuego", "pos": "neutral"},
-  {"w": "moon", "ipa": "/muːn/", "es": "luna", "pos": "neutral"},
-  {"w": "south", "ipa": "/saʊθ/", "es": "sur", "pos": "neutral"},
-  {"w": "island", "ipa": "/ˈaɪlənd/", "es": "isla", "pos": "neutral"},
-  {"w": "problem", "ipa": "/ˈprɒbləm/", "es": "problema", "pos": "neutral"},
-  {"w": "foot", "ipa": "/fʊt/", "es": "pie", "pos": "neutral"},
-  {"w": "piece", "ipa": "/piːs/", "es": "pieza", "pos": "neutral"},
-  {"w": "yet", "ipa": "/jɛt/", "es": "todavía / aún", "pos": "neutral"},
-  {"w": "told", "ipa": "/toʊld/", "es": "dijo / le dije", "pos": "verb"},
-  {"w": "busy", "ipa": "/ˈbɪzi/", "es": "ocupado", "pos": "adj"},
-  {"w": "knew", "ipa": "/njuː/", "es": "sabía / conocía", "pos": "verb"},
-  {"w": "test", "ipa": "/tɛst/", "es": "probar / prueba", "pos": "verb"},
-  {"w": "pass", "ipa": "/pæs/", "es": "pasar / aprobar", "pos": "verb"},
-  {"w": "record", "ipa": "/rɪˈkɔːrd/", "es": "grabar / registro", "pos": "verb"},
-  {"w": "farm", "ipa": "/fɑːrm/", "es": "granja", "pos": "neutral"},
-  {"w": "boat", "ipa": "/boʊt/", "es": "bote / barco", "pos": "neutral"},
-  {"w": "top", "ipa": "/tɒp/", "es": "cima / tope", "pos": "neutral"},
-  {"w": "common", "ipa": "/ˈkɒmən/", "es": "común", "pos": "adj"},
-  {"w": "whole", "ipa": "/hoʊl/", "es": "entero / todo", "pos": "adj"},
-  {"w": "gold", "ipa": "/ɡoʊld/", "es": "dorado / oro", "pos": "adj"},
-  {"w": "king", "ipa": "/kɪŋ/", "es": "rey", "pos": "neutral"},
-  {"w": "possible", "ipa": "/ˈpɒsɪbəl/", "es": "posible", "pos": "adj"},
-  {"w": "size", "ipa": "/saɪz/", "es": "tamaño", "pos": "neutral"},
-  {"w": "plane", "ipa": "/pleɪn/", "es": "avión / plano", "pos": "neutral"},
-  {"w": "heard", "ipa": "/hɜːrd/", "es": "oyó / escuché", "pos": "verb"},
-  {"w": "age", "ipa": "/eɪdʒ/", "es": "edad", "pos": "neutral"},
-  {"w": "best", "ipa": "/bɛst/", "es": "mejor", "pos": "adj"},
-  {"w": "dry", "ipa": "/draɪ/", "es": "seco", "pos": "adj"},
-  {"w": "hour", "ipa": "/aʊər/", "es": "hora", "pos": "neutral"},
-  {"w": "wonder", "ipa": "/ˈwʌndər/", "es": "preguntarse / maravilla", "pos": "verb"},
-  {"w": "better", "ipa": "/ˈbɛtər/", "es": "mejor", "pos": "adj"},
-  {"w": "laugh", "ipa": "/læf/", "es": "reír", "pos": "verb"},
-  {"w": "true", "ipa": "/truː/", "es": "verdadero", "pos": "adj"},
-  {"w": "thousand", "ipa": "/ˈθaʊzənd/", "es": "mil", "pos": "neutral"},
-  {"w": "during", "ipa": "/ˈdjʊərɪŋ/", "es": "durante", "pos": "neutral"},
-  {"w": "ago", "ipa": "/əˈɡoʊ/", "es": "hace (tiempo)", "pos": "neutral"},
-  {"w": "hundred", "ipa": "/ˈhʌndrəd/", "es": "cien", "pos": "neutral"},
-  {"w": "ran", "ipa": "/ræn/", "es": "corrió / corrí", "pos": "verb"},
-  {"w": "am", "ipa": "/æm/", "es": "soy / estoy", "pos": "verb"},
-  {"w": "check", "ipa": "/tʃɛk/", "es": "revisar / verificar", "pos": "verb"},
-  {"w": "remember", "ipa": "/rɪˈmɛmbər/", "es": "recordar", "pos": "verb"},
-  {"w": "game", "ipa": "/ɡeɪm/", "es": "juego", "pos": "neutral"},
-  {"w": "step", "ipa": "/stɛp/", "es": "paso", "pos": "neutral"},
-  {"w": "shape", "ipa": "/ʃeɪp/", "es": "forma", "pos": "neutral"},
-  {"w": "early", "ipa": "/ˈɜːrli/", "es": "temprano", "pos": "adj"},
-  {"w": "yes", "ipa": "/jɛs/", "es": "sí", "pos": "neutral"},
-  {"w": "hold", "ipa": "/hoʊld/", "es": "sostener", "pos": "verb"},
-  {"w": "west", "ipa": "/wɛst/", "es": "oeste", "pos": "adj"},
-  {"w": "miss", "ipa": "/mɪs/", "es": "extrañar / perder", "pos": "verb"},
-  {"w": "ground", "ipa": "/ɡraʊnd/", "es": "suelo", "pos": "neutral"},
-  {"w": "brought", "ipa": "/brɔːt/", "es": "trajo / traje", "pos": "verb"},
-  {"w": "interest", "ipa": "/ˈɪntrəst/", "es": "interés", "pos": "neutral"},
-  {"w": "heat", "ipa": "/hiːt/", "es": "calor", "pos": "neutral"},
-  {"w": "reach", "ipa": "/riːtʃ/", "es": "alcanzar / llegar", "pos": "verb"},
-  {"w": "snow", "ipa": "/snoʊ/", "es": "nieve", "pos": "neutral"},
-  {"w": "fast", "ipa": "/fæst/", "es": "rápido", "pos": "adj"},
-  {"w": "bed", "ipa": "/bɛd/", "es": "cama", "pos": "neutral"},
-  {"w": "five", "ipa": "/faɪv/", "es": "cinco", "pos": "neutral"},
-  {"w": "bring", "ipa": "/brɪŋ/", "es": "traer", "pos": "verb"},
-  {"w": "listen", "ipa": "/ˈlɪsən/", "es": "escuchar", "pos": "verb"},
-  {"w": "perhaps", "ipa": "/pərˈhæps/", "es": "quizás / tal vez", "pos": "neutral"},
-  {"w": "six", "ipa": "/sɪks/", "es": "seis", "pos": "neutral"},
-  {"w": "fill", "ipa": "/fɪl/", "es": "llenar", "pos": "verb"},
-  {"w": "table", "ipa": "/ˈteɪbəl/", "es": "mesa / tabla", "pos": "neutral"},
-  {"w": "east", "ipa": "/iːst/", "es": "este (dirección)", "pos": "neutral"},
-  {"w": "travel", "ipa": "/ˈtrævəl/", "es": "viajar", "pos": "verb"},
-  {"w": "weight", "ipa": "/weɪt/", "es": "peso", "pos": "neutral"},
-  {"w": "less", "ipa": "/lɛs/", "es": "menos", "pos": "adj"},
-  {"w": "language", "ipa": "/ˈlæŋɡwɪdʒ/", "es": "idioma / lenguaje", "pos": "neutral"},
-  {"w": "morning", "ipa": "/ˈmɔːrnɪŋ/", "es": "mañana", "pos": "neutral"},
-  {"w": "among", "ipa": "/əˈmʌŋ/", "es": "entre (varios)", "pos": "neutral"},
-  {"w": "tall", "ipa": "/tɔːl/", "es": "alto", "def": "having a large height", "level": "beginner", "pos": "adj"},
-  {"w": "weak", "ipa": "/wiːk/", "es": "débil", "def": "not strong", "level": "easy", "pos": "adj"},
-  {"w": "clean", "ipa": "/kliːn/", "es": "limpio", "def": "not dirty", "level": "beginner", "pos": "adj"},
-  {"w": "dirty", "ipa": "/ˈdɜːrti/", "es": "sucio", "def": "not clean", "level": "beginner", "pos": "adj"},
-  {"w": "bright", "ipa": "/braɪt/", "es": "brillante", "def": "giving a lot of light", "level": "easy", "pos": "adj"},
-  {"w": "soft", "ipa": "/sɔːft/", "es": "suave", "def": "easy to press or touch", "level": "beginner", "pos": "adj"},
-  {"w": "friendly", "ipa": "/ˈfrendli/", "es": "amistoso", "def": "kind and pleasant", "level": "easy", "pos": "adj"},
-  {"w": "shy", "ipa": "/ʃaɪ/", "es": "tímido", "def": "nervous around people", "level": "easy", "pos": "adj"},
-  {"w": "calm", "ipa": "/kɑːm/", "es": "tranquilo", "def": "relaxed and peaceful", "level": "easy", "pos": "adj"},
-  {"w": "beautiful", "ipa": "/ˈbjuːtɪfəl/", "es": "hermoso", "def": "very nice to look at", "level": "beginner", "pos": "adj"},
-  {"w": "honest", "ipa": "/ˈɑːnɪst/", "es": "honesto", "def": "telling the truth", "level": "easy", "pos": "adj"},
-  {"w": "brave", "ipa": "/breɪv/", "es": "valiente", "def": "not afraid", "level": "easy", "pos": "adj"},
-  {"w": "polite", "ipa": "/pəˈlaɪt/", "es": "educado", "def": "showing good manners", "level": "easy", "pos": "adj"},
-  {"w": "patient", "ipa": "/ˈpeɪʃənt/", "es": "paciente", "def": "able to wait calmly", "level": "easy", "pos": "adj"},
-  {"w": "generous", "ipa": "/ˈdʒenərəs/", "es": "generoso", "def": "willing to give", "level": "simple", "pos": "adj"},
-  {"w": "humble", "ipa": "/ˈhʌmbəl/", "es": "humilde", "def": "not proud", "level": "easy", "pos": "adj"},
-  {"w": "loyal", "ipa": "/ˈlɔɪəl/", "es": "leal", "def": "always faithful", "level": "easy", "pos": "adj"},
-  {"w": "creative", "ipa": "/kriˈeɪtɪv/", "es": "creativo", "def": "able to make new ideas", "level": "simple", "pos": "adj"},
-  {"w": "wise", "ipa": "/waɪz/", "es": "sabio", "def": "having good judgment", "level": "simple", "pos": "adj"},
-  {"w": "grateful", "ipa": "/ˈɡreɪtfəl/", "es": "agradecido", "def": "feeling thankfulness", "level": "simple", "pos": "adj"},
-  {"w": "optimistic", "ipa": "/ˌɑːptɪˈmɪstɪk/", "es": "optimista", "def": "expecting good things", "level": "simple", "pos": "adj"},
-  {"w": "bad", "ipa": "/bæd/", "es": "malo", "def": "not good", "level": "beginner", "pos": "adj"},
-  {"w": "easy", "ipa": "/ˈiːzi/", "es": "fácil", "def": "not difficult", "level": "beginner", "pos": "adj"},
-  {"w": "difficult", "ipa": "/ˈdɪfɪkəlt/", "es": "difícil", "def": "not easy", "level": "easy", "pos": "adj"},
-  {"w": "important", "ipa": "/ɪmˈpɔːrtənt/", "es": "importante", "def": "having a lot of value or need", "level": "easy", "pos": "adj"},
-  {"w": "loud", "ipa": "/laʊd/", "es": "ruidoso", "def": "making a lot of sound", "level": "easy", "pos": "adj"},
-  {"w": "quiet", "ipa": "/ˈkwaɪət/", "es": "silencioso", "def": "making little sound", "level": "easy", "pos": "adj"},
-  {"w": "pretty", "ipa": "/ˈprɪti/", "es": "bonito", "def": "attractive or nice to look at", "level": "beginner", "pos": "adj"},
-  {"w": "happy", "ipa": "/ˈhæpi/", "es": "feliz", "def": "feeling good or pleased", "level": "beginner", "pos": "adj"}
-];
-
-// ── HELPERS ──
-const $ = (id)=>document.getElementById(id);
-const shuffle = (a)=>{ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-const rand = (a)=>a[Math.floor(Math.random()*a.length)];
-function speak(t){ try{ window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="en-US"; u.rate=0.9; window.speechSynthesis.speak(u);}catch(e){} }
-function buildWave(){ const el=$("wave"); for(let i=0;i<22;i++){const b=document.createElement("i"); b.style.height=(8+Math.abs(Math.sin(i*0.6))*18)+"px"; b.style.animationDelay=(i*0.07)+"s"; b.style.animationDuration=(1.1+(i%5)*0.12)+"s"; el.appendChild(b);} }
-function feedback(msg,type){ const el=$("feedback"); el.textContent=msg; el.className="show "+(type||""); clearTimeout(window._fb); window._fb=setTimeout(()=>el.classList.remove("show"),1500); }
-
-let posFilter="all";
-function pool(){ return posFilter==="all" ? WORDS : WORDS.filter(w=>w.pos===posFilter); }
-
-// ── VIEWS ──
-let view="reto";
-function setView(v, btn){
-  view=v;
-  document.querySelectorAll("#mode-row .chip").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-  $("view-explore").hidden = v!=="explore";
-  $("view-reto").hidden = v!=="reto";
-  $("view-pairs").hidden = v!=="pairs";
-  if(v==="explore") renderGrid();
-  if(v==="pairs" && !board.length) startPairs();
-}
-function setPos(p, btn){
-  posFilter=p;
-  document.querySelectorAll("#pos-row .poschip").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-  if(view==="explore") renderGrid();
-  if(view==="reto") showRetoStart();
-  if(view==="pairs") startPairs();
-}
-
-// ── EXPLORAR ──
-function renderGrid(){
-  const q=$("search").value.trim().toLowerCase();
-  let list=pool();
-  if(q) list=list.filter(w=>w.w.toLowerCase().includes(q) || w.es.toLowerCase().includes(q));
-  $("grid-count").textContent = `${WORDS.length} palabras · mostrando ${list.length}`;
-  const grid=$("wgrid"); grid.innerHTML="";
-  const frag=document.createDocumentFragment();
-  list.forEach(w=>{
-    const c=document.createElement("div");
-    c.className="wcard "+w.pos;
-    c.onclick=()=>speak(w.w);
-    c.innerHTML=`<div class="top"><span class="w">${w.w}</span><button class="spk" aria-label="Escuchar">🔊</button></div>
-      <div class="ipa">${w.ipa||""}</div><div class="es">${w.es}</div>`;
-    frag.appendChild(c);
-  });
-  grid.appendChild(frag);
-}
-
-// ── RETO ──
-let rScore=0,rStreak=0,rBest=0,rAtt=0,rCorr=0,rLives=5,rDir="en2es",rCur=null,rAnswered=false,rTimer=null;
-const RETO_TIME=10000;
-
-function showRetoStart(){
-  if(view!=="reto") return;
-  clearTimeout(rTimer);
-  $("reto-start").hidden=false; $("reto-play").hidden=true; $("reto-end").hidden=true;
-}
-function toggleDir(){
-  rDir = rDir==="en2es" ? "es2en" : "en2es";
-  $("dir-toggle").textContent = "Dirección: " + (rDir==="en2es"?"EN → ES":"ES → EN");
-}
-function startReto(){
-  rScore=0;rStreak=0;rBest=0;rAtt=0;rCorr=0;rLives=5;
-  $("reto-start").hidden=true; $("reto-end").hidden=true; $("reto-play").hidden=false;
-  $("r-dir").textContent = rDir==="en2es"?"inglés → español":"español → inglés";
-  updateRetoStats(); newReto();
-}
-function makeOptions(item){
-  const key = rDir==="en2es" ? "es" : "w";
-  const correct=item[key]; const seen=new Set([correct]); const opts=[correct];
-  let p=pool(); if(p.length<6) p=WORDS;
-  for(const x of shuffle(p)){ if(opts.length>=4) break; if(x.es===item.es) continue; const v=x[key]; if(!seen.has(v)){ seen.add(v); opts.push(v);} }
-  return shuffle(opts);
-}
-function newReto(){
-  rAnswered=false; clearTimeout(rTimer);
-  const item=rand(pool().length>=4?pool():WORDS);
-  const opts=makeOptions(item);
-  rCur={item, key:(rDir==="en2es"?"es":"w"), answer:item[(rDir==="en2es"?"es":"w")]};
-  // prompt
-  const promptText = rDir==="en2es" ? item.w : item.es;
-  $("r-word").textContent = promptText;
-  $("r-ipa").textContent = rDir==="en2es" ? (item.ipa||"") : "";
-  const audio=$("r-audio"); audio.innerHTML="";
-  if(rDir==="en2es"){ const b=document.createElement("button"); b.className="spk lg"; b.setAttribute("aria-label","Escuchar"); b.textContent="🔊"; b.onclick=()=>speak(item.w); audio.appendChild(b); }
-  // options
-  const box=$("reto-options"); box.innerHTML="";
-  opts.forEach((o,i)=>{
-    const b=document.createElement("button"); b.className="opt"; b.dataset.val=o;
-    b.innerHTML=`<span class="idx">${i+1}</span><span>${o}</span>`;
-    b.onclick=()=>pickReto(o,b);
-    box.appendChild(b);
-  });
-  // timer
-  const fill=$("r-timer"); fill.style.transition="none"; fill.style.width="100%";
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{ fill.style.transition=`width ${RETO_TIME}ms linear`; fill.style.width="0%"; }));
-  rTimer=setTimeout(()=>{ if(!rAnswered) missReto(); }, RETO_TIME);
-}
-function revealCorrect(){ document.querySelectorAll("#reto-options .opt").forEach(b=>{ b.disabled=true; if(b.dataset.val===rCur.answer) b.classList.add("correct"); }); }
-function pickReto(val,btn){
-  if(rAnswered) return; rAnswered=true; clearTimeout(rTimer);
-  $("r-timer").style.transition="none";
-  rAtt++;
-  if(val===rCur.answer){
-    rCorr++; rStreak++; if(rStreak>rBest) rBest=rStreak;
-    const bonus=rStreak>=5?3:rStreak>=3?2:1; rScore+=10*bonus;
-    btn.classList.add("correct"); document.querySelectorAll("#reto-options .opt").forEach(b=>b.disabled=true);
-    if(rDir==="es2en") speak(rCur.answer);
-    feedback("¡Correcto!"+(rStreak>=3?` 🔥 ×${rStreak}`:""),"good");
-    updateRetoStats(); setTimeout(newReto,650);
-  } else {
-    btn.classList.add("wrong"); rStreak=0; rLives--;
-    revealCorrect();
-    if(rDir==="es2en") speak(rCur.answer);
-    feedback("Casi…","bad"); updateRetoStats();
-    if(rLives<=0){ setTimeout(endReto,1100); } else { setTimeout(newReto,1100); }
-  }
-}
-function missReto(){
-  rAnswered=true; rAtt++; rStreak=0; rLives--;
-  revealCorrect(); feedback("¡Se acabó el tiempo!","bad"); updateRetoStats();
-  if(rLives<=0){ setTimeout(endReto,1100); } else { setTimeout(newReto,1100); }
-}
-function updateRetoStats(){
-  $("r-score").textContent=rScore; $("r-streak").textContent=rStreak;
-  const acc=rAtt>0?Math.round((rCorr/rAtt)*100):null;
-  const el=$("r-acc"); el.textContent=acc===null?"—":acc+"%";
-  el.className="stat-value "+(acc===null?"green":acc>=70?"green":acc>=40?"":"red");
-  $("r-lives").textContent="❤️".repeat(Math.max(0,rLives))+"🖤".repeat(Math.max(0,5-rLives));
-}
-function endReto(){
-  clearTimeout(rTimer);
-  $("reto-play").hidden=true; $("reto-end").hidden=false;
-  const acc=rAtt>0?Math.round((rCorr/rAtt)*100):0;
-  $("r-end-score").textContent=rScore; $("r-end-correct").textContent=rCorr; $("r-end-streak").textContent="×"+rBest;
-  let title,sub;
-  if(acc>=90){title="¡Memoria de élite! 🏆";sub=`${rCorr} aciertos con ${acc}% de precisión.`;}
-  else if(acc>=70){title="¡Muy bien! 🌟";sub=`${rCorr} aciertos · mejor racha ×${rBest}.`;}
-  else if(acc>=50){title="¡Buen intento! 💪";sub="Cada palabra cuenta. Sigue practicando.";}
-  else {title="¡Sigue así!";sub="El vocabulario se construye con repetición. ¡Tú puedes!";}
-  $("r-end-title").textContent=title; $("r-end-sub").textContent=sub;
-}
-
-// ── PAREJAS ──
-let board=[], pFlipped=[], pMatched=new Set(), pMoves=0, pFound=0, pLock=false;
-function startPairs(){
-  $("pairs-win").hidden=true;
-  let p=pool(); if(p.length<6) p=WORDS;
-  const six=shuffle(p).slice(0,6);
-  let cards=[];
-  six.forEach((wd,i)=>{ cards.push({pid:i,kind:"w",text:wd.w,word:wd.w}); cards.push({pid:i,kind:"es",text:wd.es,word:wd.w}); });
-  board=shuffle(cards).map((c,idx)=>({...c,idx}));
-  pFlipped=[]; pMatched=new Set(); pMoves=0; pFound=0; pLock=false;
-  $("p-moves").textContent=0; $("p-found").textContent=0;
-  renderBoard();
-}
-function renderBoard(){
-  const el=$("board"); el.innerHTML="";
-  board.forEach(c=>{
-    const up = pFlipped.includes(c.idx) || pMatched.has(c.idx);
-    const b=document.createElement("button");
-    b.className="mcard "+(pMatched.has(c.idx)?"matched "+c.kind : up?"up "+c.kind : "down");
-    b.innerHTML=`<span class="face">${up?c.text:"?"}</span>`;
-    b.onclick=()=>flipCard(c.idx);
-    el.appendChild(b);
-  });
-}
-function flipCard(idx){
-  if(pLock) return;
-  const c=board.find(x=>x.idx===idx);
-  if(pMatched.has(idx) || pFlipped.includes(idx)) return;
-  pFlipped.push(idx);
-  if(pFlipped.length===2){
-    pMoves++; $("p-moves").textContent=pMoves;
-    const [a,b]=pFlipped.map(i=>board.find(x=>x.idx===i));
-    if(a.pid===b.pid){
-      pMatched.add(a.idx); pMatched.add(b.idx); pFound++; $("p-found").textContent=pFound;
-      speak(a.word);
-      pFlipped=[]; renderBoard();
-      if(pFound===6){ setTimeout(()=>{ $("p-win-sub").textContent=`Lo lograste en ${pMoves} movimientos.`; $("pairs-win").hidden=false; },350); }
-    } else {
-      pLock=true; renderBoard();
-      setTimeout(()=>{ pFlipped=[]; pLock=false; renderBoard(); }, 850);
+    /* ================= AUDIO ENGINE · ALWAYS ENGLISH =================
+       The page never uses the browser's default voice: it only picks voices
+       whose language starts with "en", and every utterance is tagged en-US / en-GB,
+       so a Spanish browser or a Spanish phone still speaks English. */
+    const A={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,accent:store.get('s6_accent','en-US'),slow:store.get('s6_slow',false),voices:[],voice:null,run:0};
+    if(!['en-US','en-GB'].includes(A.accent))A.accent='en-US';
+    const BADV=/(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|princess|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)/i;
+    const normLang=l=>String(l||'').replace('_','-');
+    function vScore(v){const n=v.name,l=normLang(v.lang).toLowerCase();let s=0;if(l===A.accent.toLowerCase())s+=60;else if(/^en-(us|gb)/.test(l))s+=10;else s+=2;if(/natural|neural|online/i.test(n))s+=50;if(/premium|enhanced/i.test(n))s+=45;if(/google/i.test(n))s+=30;if(/(samantha|daniel|serena|kate|arthur|martha|aria|jenny|guy|ava|allison|libby|sonia|ryan|zoe|evan|nathan|susan|emma|brian|andrew)/i.test(n))s+=12;if(BADV.test(n))s-=200;return s}
+    function loadVoices(){if(!A.ok)return false;let all=[];try{all=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))}catch(e){}A.voices=all.sort((a,b)=>vScore(b)-vScore(a));const saved=store.get('s6_voice_'+A.accent,null);A.voice=A.voices.find(v=>v.name===saved)||A.voices[0]||null;renderVoiceUI();return all.length>0}
+    function renderVoiceUI(){const sel=$('#voiceSel');if(!A.voices.length){sel.innerHTML='<option>English · browser default (en-US)</option>';sel.disabled=true}else{sel.disabled=false;sel.innerHTML=A.voices.map((v,i)=>`<option value="${i}">${i===0?'★ ':''}${esc(v.name)} · ${esc(normLang(v.lang))}</option>`).join('');sel.value=String(A.voices.indexOf(A.voice))}
+      $$('#accentSeg button').forEach(b=>b.classList.toggle('on',b.dataset.accent===A.accent));$$('#speedSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.slow==='1')===A.slow));
+      $('#dockLabel').textContent=`${A.accent==='en-GB'?'UK':'US'} English · ${A.slow?'Slow':'Natural'}`;
+      const note=$('#voiceNote'),dot=$('#dockDot');
+      if(!A.ok){note.className='dock-note warn';note.textContent='This browser has no speech engine. Open the page in Chrome, Edge or Safari.';dot.classList.add('warn');return}
+      if(!A.voices.length){note.className='dock-note warn';note.innerHTML='No English voice is installed on this device yet. The page still asks the browser for <b>en-US</b>. To fix it: <b>Android</b> → Settings › Text-to-speech › Google › install English (US). <b>iPhone</b> → Settings › Accessibility › Spoken Content › Voices › English. <b>Windows</b> → Settings › Time &amp; language › Speech › Add voices › English.';dot.classList.add('warn');return}
+      dot.classList.remove('warn');const vl=normLang(A.voice.lang);
+      note.className='dock-note';note.innerHTML=`Speaking with <b>${esc(A.voice.name)}</b> (${esc(vl)}). Your browser or phone can be in Spanish — this page always speaks English.${vl.toLowerCase()!==A.accent.toLowerCase()?` <br>No ${A.accent==='en-GB'?'UK':'US'} voice found here, so the closest English voice is used.`:''} Tip: voices marked “Natural”, “Online”, “Google”, “Enhanced” or “Premium” sound clearest.`}
+    function clearPlaying(){$$('.playing').forEach(b=>b.classList.remove('playing'))}
+    function stopAudio(){A.run++;if(A.ok)try{speechSynthesis.cancel()}catch(e){}clearPlaying()}
+    function say(text,btn,opt={}){
+      if(!A.ok){toast('Audio is not available in this browser. Try Chrome, Edge or Safari.');return}
+      if(!A.voices.length)loadVoices();
+      const list=(Array.isArray(text)?text:[text]).filter(Boolean);if(!list.length)return;
+      stopAudio();const run=A.run;if(btn)btn.classList.add('playing');
+      const rate=opt.rate||(A.slow?.72:.95);
+      const make=t=>{const u=new SpeechSynthesisUtterance(t);if(A.voice){u.voice=A.voice;u.lang=normLang(A.voice.lang)}else u.lang=A.accent;u.rate=rate;u.pitch=1;u.volume=1;return u};
+      let i=0;const next=()=>{if(run!==A.run)return;if(i>=list.length){if(btn)btn.classList.remove('playing');opt.onend&&opt.onend();return}const u=make(list[i++]);let fired=false;const fin=()=>{if(fired)return;fired=true;clearTimeout(safety);setTimeout(next,list.length>1?260:0)};const safety=setTimeout(fin,4000+u.text.length*140/rate);u.onend=fin;u.onerror=fin;try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)};
+      setTimeout(next,60);
     }
-  } else {
-    renderBoard();
-  }
-}
+    if(A.ok){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}let tries=0;const poll=setInterval(()=>{if((A.voices.length&&tries>3)||++tries>25)clearInterval(poll);else loadVoices()},350)}else renderVoiceUI();
+    $('#voiceSel').addEventListener('change',e=>{A.voice=A.voices[+e.target.value]||A.voice;if(A.voice)store.set('s6_voice_'+A.accent,A.voice.name);renderVoiceUI();say('Hello! This is the voice for your English class.')});
+    $$('#accentSeg button').forEach(b=>b.addEventListener('click',()=>{A.accent=b.dataset.accent;store.set('s6_accent',A.accent);loadVoices();say(A.accent==='en-GB'?'This is British English.':'This is American English.')}));
+    $$('#speedSeg button').forEach(b=>b.addEventListener('click',()=>{A.slow=b.dataset.slow==='1';store.set('s6_slow',A.slow);renderVoiceUI();say(A.slow?'This is the slow speed.':'This is the natural speed.')}));
+    $('#testVoice').addEventListener('click',e=>say("There's a café over there. Let's go now!",e.currentTarget));
+    $('#dockToggle').addEventListener('click',()=>{const p=$('#dockPanel');p.hidden=!p.hidden;$('#dockToggle').setAttribute('aria-expanded',String(!p.hidden))});
+    document.addEventListener('click',e=>{const p=$('#dockPanel');if(!p.hidden&&!e.target.closest('#audioDock'))p.hidden=true});
+    document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.preventDefault();say(b.getAttribute('data-say'),b)});
+    function injectSpeak(root=document){root.querySelectorAll('[data-speak]:not(.spk-ready)').forEach(el=>{const t=(el.getAttribute('data-speak')||el.textContent).trim();el.classList.add('spk-ready');el.insertAdjacentHTML('afterbegin',sp(t))})}
 
-// ── INIT ──
-buildWave();
-showRetoStart();
-</script>
+    /* ================= WORD DECODER ================= */
+    const words=[
+      {word:'here',type:'space · adverb',meaning:'At, in, or toward the speaker’s current place—or the place the speaker treats as the center.',pattern:'be / stay / come + HERE · HERE is / HERE are (presenting) · no “to” before here',examples:[['I live here.','Here identifies the speaker’s current area.'],['Come here, please.','Movement ends at the speaker’s position.'],['Put the box over here.','Over here points more emphatically to this area.'],['Here is your coffee.','Here is / here are presents something you give.'],['Here are the keys.','Plural thing presented → here are.'],['Sign here, please.','Here = this exact point on the page.']],warning:'Say “Come here,” not “Come to here.”'},
+      {word:'there',type:'space · adverb',meaning:'At, in, or toward a place away from the speaker’s center, or a place already mentioned.',pattern:'be / stay / go + THERE · no “to” before there',examples:[['Your bag is there, on the chair.','The bag is in the indicated place.'],['Go there tomorrow.','Movement ends away from the speaker.'],['She works over there.','Over there emphasizes a visible or known area.'],['I was there last year.','There refers to a place already mentioned.'],['Are you there?','On the phone: the speaker cannot see the listener’s place.'],["There's a café over there.",'Two theres: the first = existence, the second = place.']],warning:'“There is / there are” is a different use: it announces existence (hay). See section 06.',link:'#exist'},
+      {word:'over here / over there',say:'over here. over there.',type:'space · emphatic',meaning:'Adds emphasis and usually a gesture: look, this side / that side. Very common in spoken English.',pattern:'OVER HERE = this area (near me) · OVER THERE = that area (away from me)',examples:[["Over here! I'm by the window.",'Calling attention to the speaker’s position.'],['The bathroom is over there, on the left.','Giving directions with a gesture.'],['Can you bring it over here?','Bring + over here: movement toward the speaker.'],['Look over there!','Directing someone’s eyes away from the center.'],['Our office is over there, across the street.','A visible place at some distance.'],['Put your bags over here, please.','A request with a clear destination.']],warning:'“Over” here does not mean “encima.” Over here / over there simply means “this side / that side.”'},
+      {word:'near',type:'distance · preposition/adjective/adverb',meaning:'At a short distance from a reference point. The situation determines what counts as short.',pattern:'NEAR + noun · be NEAR · NEARBY (alone) · usually not “near to”',examples:[['The station is near my house.','Near directly introduces the reference point.'],['Is there a supermarket near here?','Near here = in this area.'],['We live nearby.','Nearby stands alone, without a noun.'],["There's a good restaurant nearby.",'Nearby often ends the sentence.'],["Don't stand too near the edge.",'Near as a preposition of position.'],['The deadline is near.','Near can also describe closeness in time.']],warning:'“Near to” exists, but ordinary English usually prefers “near the station,” not “near to the station.”'},
+      {word:'close',say:'close to',type:'distance · adjective/adverb',meaning:'A short distance away, often suggesting stronger proximity or relationship than “near.”',pattern:'CLOSE TO + noun · come / move CLOSE · CLOSE BY',examples:[['The café is close to the hotel.','Use to before the reference point.'],['Move closer, please.','Closer is the comparative form.'],['My office is very close to the metro.','Very close = really near.'],['We live close by.','Close by stands alone, like nearby.'],['Stay close to me in the crowd.','Close to a person = at your side.'],['We are close friends.','Close can describe a strong relationship.']],warning:'For distance, say “close to my house,” not “close my house.” The adjective close (klohs) and the verb close (klohz) sound different.'},
+      {word:'far',type:'distance · adjective/adverb',meaning:'At a great distance from the chosen center. The distance may be physical or figurative.',pattern:'FAR FROM + noun · How FAR…? · not FAR',examples:[['The airport is far from here.','From introduces the reference point.'],["Don't go too far.",'Far stands alone after go.'],['How far is the beach?','How far asks for distance.'],["It isn't far. You can walk.",'Far is very natural in negatives.'],["It's a long way from here.",'In affirmatives, “a long way” often sounds more natural.'],['That idea is far from perfect.','Far from can express figurative distance.']],warning:'Questions and negatives love “far”: “Is it far?” “It isn’t far.” For affirmatives prefer “It’s a long way.”'},
+      {word:'now',type:'time · adverb',meaning:'At the speaking moment, around the current period, or immediately from this point.',pattern:'present progressive + NOW · right NOW for emphasis',examples:[["I'm working now.",'The action is active at the speaking moment.'],['We need to leave right now.','Right now adds urgency.'],['Now I understand.','The current state contrasts with the past.'],['Where are you now?','Asking for the listener’s current location.'],['She lives in Madrid now.','Now = the current period of life.'],["Not now, please. I'm busy.",'Refusing the current moment.']],warning:'Now often selects present progressive for an action in progress, but states use simple present: “I understand now.”'},
+      {word:'later',type:'time · adverb',meaning:'At a time after now or after another time already established. The exact moment is not specified.',pattern:'future / planned action + LATER · LATER + time period',examples:[["I'll call you later.",'The call happens after now.'],['See you later!','A common farewell pointing to a future meeting.'],["Let's talk about it later.",'Postponing a topic.'],['Can we meet later this afternoon?','Later + a time period.'],['Later that day, it rained.','The reference center is a past day, not now.'],['Two weeks later, she called me.','Later after an amount of time in a story.']],warning:'Later means after a reference time. Lately means recently; they are not interchangeable.'},
+      {word:'ago / in',say:'ago. in.',type:'time · past & future distance',meaning:'Ago measures back from now into the past. In measures forward from now into the future.',pattern:'amount + AGO (past) · IN + amount (future)',examples:[['I arrived two hours ago.','Past: the amount comes before ago.'],['She called five minutes ago.','Simple past + ago.'],['We met ten years ago.','Ago always counts back from now.'],['The meeting starts in twenty minutes.','Future: in + amount.'],["I'll be there in an hour.",'In = after that amount of time from now.'],['How long ago did you move here?','Asking with ago.']],warning:'Spanish “hace dos días” = two days ago. Never say “before two days” or “two days before” for this meaning.'},
+      {word:'this / these',say:'this. these.',type:'space · demonstrative',meaning:'Points to one thing (this) or multiple things (these) perceived as close to the speaker in space, time, thought, or conversation.',pattern:'THIS + singular noun · THESE + plural noun',examples:[['This book here is mine.','One nearby object.'],['These keys are yours.','Multiple nearby objects.'],['This week is busy.','The current week is psychologically close.'],['Is this seat free?','Asking about a seat next to you.'],['These shoes are new.','Plural → these + are.'],['Listen to this!','This = something you are about to say or show.']],warning:'This (short i) is singular; these (long ee) is plural. Their pronunciation and verb agreement must change.'},
+      {word:'that / those',say:'that. those.',type:'space · demonstrative',meaning:'Points to one thing (that) or multiple things (those) perceived as away from the speaker or less immediate.',pattern:'THAT + singular noun · THOSE + plural noun',examples:[['That building over there is old.','One distant object.'],['Those chairs are available.','Multiple distant objects.'],['That was a good day.','A past experience is treated as distant.'],['Who is that man?','A person away from the speaker.'],['Can you pass me that bag?','An object near the listener, not the speaker.'],['Those were the best years of my life.','Distant in time.']],warning:'That is singular; those is plural. Do not say “that books.”'},
+      {word:'today / tomorrow / yesterday',say:'yesterday. today. tomorrow.',type:'time · calendar deixis',meaning:'Today is the calendar day containing now; yesterday is the day before it; tomorrow is the day after it.',pattern:'YESTERDAY = day before · TODAY = current day · TOMORROW = next day',examples:[["I'm busy today.",'Anchored to the speaking date.'],["We'll meet tomorrow.",'One calendar day after today.'],['Tomorrow morning is better.','Tomorrow can modify a part of the next day.'],['I saw her yesterday.','Simple past with yesterday.'],['There was a storm yesterday.','There was + yesterday: past existence.'],['There will be a party tomorrow night.','There will be + tomorrow: future existence.']],warning:'In reported speech, these may shift: “I will come tomorrow” can become “She said she would come the next day.” And say “last night,” not “yesterday night.”'},
+      {word:'there is / there are',say:'there is. there are.',type:'existence · there + be',meaning:'Announces that something exists or is present in a place. It is the English equivalent of hay, había, habrá.',pattern:'THERE IS + singular / uncountable · THERE ARE + plural · IS THERE…? / ARE THERE…?',examples:[['There is a café nearby.','One thing exists in the area.'],['There are three banks on this street.','Plural → are.'],['Is there a problem?','Question: is moves before there.'],["There aren't any taxis right now.",'Negative plural + any.'],['There was a lot of traffic yesterday.','Past: was / were.'],['There will be a meeting tomorrow.','Future: will be (never will is).']],warning:'Spanish “hay” is never “have” or “it has” in English: “There is a café,” not “Have a café.”',link:'#exist'}
+    ];
+    const list=$('#wordList'),detail=$('#wordDetail');
+    words.forEach((x,i)=>{const b=document.createElement('button');b.className='word-btn'+(i===0?' on':'');b.innerHTML=`${x.word}<span>${x.type.split(' · ')[0]}</span>`;b.addEventListener('click',()=>showWord(i,b));list.appendChild(b)});
+    function showWord(i,b){const x=words[i];$$('.word-btn').forEach(y=>y.classList.remove('on'));(b||$$('.word-btn')[i]).classList.add('on');
+      detail.innerHTML=`<span class="kind">${x.type}</span><div class="word-title"><h3>${x.word}</h3>${sp(x.say||x.word,'big')}</div><p class="meaning">${x.meaning}</p><div class="pattern">${x.pattern}</div><div class="example-list">${x.examples.map(e=>`<div class="example">${sp(e[0])}<div><p>${esc(e[0])}</p><small>${e[1]}</small></div></div>`).join('')}</div><button type="button" class="play-all" id="playAll">▶ Play all examples</button><div class="warning"><b>Watch:</b> ${x.warning}</div>${x.link?`<a class="word-link" href="${x.link}">Go to the full there is / there are lesson →</a>`:''}`;
+      $('#playAll').addEventListener('click',e=>say(x.examples.map(e=>e[0]),e.currentTarget))}
+    showWord(0);
+
+    /* ================= ROOM LAB · THERE IS / THERE ARE ================= */
+    const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+    const ROOM0=[
+      {emoji:'🛋️',s:'sofa',p:'sofas',place:'in the living room',n:1,max:3},
+      {emoji:'🪑',s:'chair',p:'chairs',place:'around the table',n:4,max:8},
+      {emoji:'📚',s:'book',p:'books',place:'on the shelf',n:3,max:10},
+      {emoji:'💡',s:'lamp',p:'lamps',place:'next to the sofa',n:1,max:4},
+      {emoji:'🪴',s:'plant',p:'plants',place:'by the window',n:2,max:6},
+      {emoji:'🐈',s:'cat',p:'cats',place:'under the table',n:0,max:3},
+      {emoji:'🪟',s:'window',p:'windows',place:'in the room',n:2,max:5},
+      {emoji:'☂️',s:'umbrella',p:'umbrellas',a:'an',place:'behind the door',n:1,max:3},
+      {emoji:'☕',mass:'coffee',place:'in the cup',n:1,max:1},
+      {emoji:'💧',mass:'water',place:'in the bottle',n:0,max:1}
+    ];
+    let room=ROOM0.map(x=>({...x})),tense='present',smode='statement',sel=0;
+    const TN={
+      past:{is:'was',are:'were',isnt:"wasn't",arent:"weren't",tm:' yesterday',qis:'Was there',qare:'Were there',hm:'were there',hmu:'was there',y:'was',n:"wasn't",yp:'were',np:"weren't"},
+      present:{is:'is',are:'are',isnt:"isn't",arent:"aren't",tm:'',qis:'Is there',qare:'Are there',hm:'are there',hmu:'is there',y:'is',n:"isn't",yp:'are',np:"aren't"},
+      future:{is:'will be',are:'will be',isnt:"won't be",arent:"won't be",tm:' tomorrow',qis:'Will there be',qare:'Will there be',hm:'will there be',hmu:'will there be',y:'will',n:"won't",yp:'will',np:"won't"}
+    };
+    function lines(it){const t=TN[tense],n=it.n,pl=it.place,tm=t.tm,out=[];let why='';
+      if(smode==='statement'){
+        if(it.mass){if(n){out.push([`There ${t.is} some ${it.mass} ${pl}${tm}.`]);if(tense==='present')out.push([`There's some ${it.mass} ${pl}.`,'alt']);why=`${it.mass[0].toUpperCase()+it.mass.slice(1)} is uncountable → <b>${t.is}</b> + some.`}else{out.push([`There ${t.isnt} any ${it.mass} ${pl}${tm}.`]);out.push([`There ${t.is} no ${it.mass} ${pl}${tm}.`,'alt']);why=`Uncountable + negative → <b>${t.isnt} any</b> or <b>${t.is} no</b>.`}}
+        else if(n===0){out.push([`There ${t.arent} any ${it.p} ${pl}${tm}.`]);out.push([`There ${t.are} no ${it.p} ${pl}${tm}.`,'alt']);why=`Zero → plural noun: <b>${t.arent} any ${it.p}</b> or <b>${t.are} no ${it.p}</b>.`}
+        else if(n===1){out.push([`There ${t.is} ${it.a||'a'} ${it.s} ${pl}${tm}.`]);if(tense==='present')out.push([`There's ${it.a||'a'} ${it.s} ${pl}.`,'alt']);why=`One ${it.s} → singular → <b>${t.is}</b> + ${it.a||'a'}.`}
+        else{out.push([`There ${t.are} ${NUM[n]} ${it.p} ${pl}${tm}.`]);why=`${NUM[n][0].toUpperCase()+NUM[n].slice(1)} ${it.p} → plural → <b>${t.are}</b>.`}
+        if(tense==='future')why+=' After <b>will</b> it is always <b>be</b>.';
+      }else{
+        if(it.mass){out.push([`${t.qis} any ${it.mass} ${pl}${tm}?`]);out.push([n?`Yes, there ${t.y}.`:`No, there ${t.n}.`,'alt']);out.push([`How much ${it.mass} ${t.hmu} ${pl}${tm}?`]);out.push([n?`There ${t.is} a little.`:`There ${t.isnt} any.`,'alt']);why='Uncountable → <b>How much…?</b> and <b>any</b> in questions.'}
+        else{out.push([`${t.qis} ${it.a||'a'} ${it.s} ${pl}${tm}?`]);out.push([n===0?`No, there ${t.n}.`:n===1?`Yes, there ${t.y}.`:`Yes. Actually, there ${t.are} ${NUM[n]}.`,'alt']);out.push([`How many ${it.p} ${t.hm} ${pl}${tm}?`]);out.push([n===0?`There ${t.arent} any.`:n===1?`There ${t.is} one.`:`There ${t.are} ${NUM[n]}.`,'alt']);why='Questions put the verb first: <b>'+t.qis+'…?</b> Countable → <b>How many…?</b>'}
+      }return{out,why}}
+    const hl=s=>esc(s).replace(/\b(will be|won't be|isn't|aren't|wasn't|weren't|There's|is|are|was|were|Is|Are|Was|Were|Will|will|won't)\b/g,'<span class="v">$1</span>');
+    function renderTiles(){$('#tiles').innerHTML=room.map((it,i)=>`<div class="tile ${it.n===0?'zero':''} ${i===sel?'on':''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(it.mass||it.s)}"><div class="em">${it.emoji}</div><div class="nm">${esc(it.mass||(it.n===1?it.s:it.p))}</div><div class="stepper"><button type="button" data-d="-1" aria-label="less">−</button><b>${it.mass?(it.n?'✓':'0'):it.n}</b><button type="button" data-d="1" aria-label="more">+</button></div></div>`).join('')}
+    function renderOut(){const it=room[sel],{out,why}=lines(it);$('#sceneOut').innerHTML=`<div class="lbl">${it.emoji} ${esc(it.mass||(it.n===1?it.s:it.p))} · ${tense} · ${smode==='statement'?'statement':'question + answer'}</div>${out.map(([s,c])=>`<div class="line ${c||''}">${sp(s)}<span>${hl(s)}</span></div>`).join('')}<p class="scene-why">${why}</p>`;return out}
+    $('#tiles').addEventListener('click',e=>{const tile=e.target.closest('.tile');if(!tile)return;const i=+tile.dataset.i,d=e.target.closest('[data-d]');sel=i;if(d){const it=room[i];it.n=Math.max(0,Math.min(it.max,it.n+(+d.dataset.d)));renderTiles();renderOut();return}renderTiles();const out=renderOut();say(out.map(o=>o[0]).filter((_,k)=>smode==='question'||k===0),$$('#sceneOut .say')[0])});
+    $('#tiles').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tile')){e.preventDefault();e.target.click()}});
+    $$('#tenseSeg button').forEach(b=>b.addEventListener('click',()=>{tense=b.dataset.t;$$('#tenseSeg button').forEach(x=>x.classList.toggle('on',x===b));renderOut()}));
+    $$('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{smode=b.dataset.m;$$('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));renderOut()}));
+    $('#describeAll').addEventListener('click',e=>{const keep=smode;smode='statement';const all=room.map(it=>lines(it).out[0][0]);smode=keep;say(all,e.currentTarget)});
+    $('#resetRoom').addEventListener('click',()=>{room=ROOM0.map(x=>({...x}));sel=0;renderTiles();renderOut()});
+    renderTiles();renderOut();
+
+    /* ================= MISTAKE CLINIC ================= */
+    const fixes=[
+      ['There have a café near here.','There is a café near here.','Hay ≠ have. Existence uses there is / there are.'],
+      ['Have many people in the class.','There are many people in the class.','English needs a subject: start with there.'],
+      ['Is a problem with my phone.','There is a problem with my phone.','Don’t drop there. “Is a problem” is not a sentence.'],
+      ['There is three windows in my room.','There are three windows in my room.','Three windows = plural → are.'],
+      ['There are much traffic today.','There is a lot of traffic today.','Traffic is uncountable → is. In affirmatives use a lot of.'],
+      ['Are there any milk?','Is there any milk?','Milk is uncountable → is there.'],
+      ['There was many cars yesterday.','There were many cars yesterday.','Past + plural → were.'],
+      ['There is a pharmacy near here?','Is there a pharmacy near here?','Questions invert: Is there…?'],
+      ['There will are two meetings.','There will be two meetings.','After will → always be.'],
+      ['In my city it has a big park.','In my city there is a big park.','Existence in a place → there is, not it has.'],
+      ['Go to there and come to here.','Go there and come here.','Here and there take no “to.”'],
+      ['I arrived before two days.','I arrived two days ago.','Hace dos días = two days ago.']
+    ];
+    $('#clinic').innerHTML=fixes.map(f=>`<div class="fix"><p class="wrong"><i>✗</i><span>${esc(f[0])}</span></p><div class="right" data-speak="${esc(f[1])}"><span>${esc(f[1])}</span></div><small>${f[2]}</small></div>`).join('');
+
+    /* ================= BUILDER ================= */
+    const controls=['subject','direction','objectDistance','moment','mode','thing'].map(id=>$('#'+id));
+    const ING={come:'coming',go:'going',bring:'bringing',take:'taking'};
+    function conjugate(subject,base){if(subject==='I')return base==='be'?'am':base;if(subject==='you'||subject==='we'||subject==='they')return base==='be'?'are':base;return base==='be'?'is':base+'s'}
+    function buildSentence(){const [s,d,od,t,m,thing]=controls.map(x=>x.value),toward=d==='toward',near=od==='near',plural=['keys','documents'].includes(thing);controls[2].disabled=m==='person';controls[5].disabled=m==='person';let sentence,place=toward?'here':'there',demonstrative=near?(plural?'these':'this'):(plural?'those':'that'),motion=m==='person'?(toward?'come':'go'):(toward?'bring':'take');
+      if(m==='person'){if(t==='now')sentence=`${s} ${conjugate(s,'be')} ${ING[motion]} ${place} now.`;else sentence=`${s} will ${motion} ${place} ${t}.`}
+      else{if(t==='now')sentence=`${s} ${conjugate(s,'be')} ${ING[motion]} ${demonstrative} ${thing} ${place} now.`;else sentence=`${s} will ${motion} ${demonstrative} ${thing} ${place} ${t}.`}
+      sentence=sentence.charAt(0).toUpperCase()+sentence.slice(1);$('#sentence').textContent=sentence;$('#tokenLogic').innerHTML=`<span class="token">${s} · participant</span><span class="token motion">${motion} · ${toward?'toward':'away'}</span>${m==='object'?`<span class="token space">${demonstrative} · object ${near?'near':'far'}</span>`:''}<span class="token space">${place} · destination</span><span class="token time">${t} · time</span>`;$('#builderTip').innerHTML=`<b>Why it works:</b> ${motion[0].toUpperCase()+motion.slice(1)} expresses movement ${toward?'toward':'away from'} the speaker’s center; <b>${place}</b> identifies the destination, and <b>${t}</b> locates the event in time.`}
+    controls.forEach(c=>c.addEventListener('change',buildSentence));buildSentence();
+    $('#bPlay').addEventListener('click',e=>say($('#sentence').textContent,e.currentTarget,{rate:.95}));
+    $('#bSlow').addEventListener('click',e=>say($('#sentence').textContent,e.currentTarget,{rate:.62}));
+
+    /* ================= LISTENING LAB ================= */
+    const LBANK=[
+      ['There is a bank near here.','There are banks near here.','There was a bank near here.'],
+      ['Is there a pharmacy nearby?','Are there pharmacies nearby?','Was there a pharmacy nearby?'],
+      ['There are two cafés over there.','There were two cafés over there.','There are two cafés over here.'],
+      ['Come here now.','Go there now.','Come here later.'],
+      ["There isn't any milk.","There aren't any eggs.","There wasn't any milk."],
+      ['Bring this chair here.','Take that chair there.','Bring that chair here.'],
+      ['These keys are mine.','Those keys are mine.','This key is mine.'],
+      ['There will be a meeting tomorrow.','There was a meeting yesterday.','There is a meeting today.'],
+      ['How many people are there?','How many people were there?','How much water is there?'],
+      ['I will call you later.','I called you earlier.','I will call you now.'],
+      ['There have been three calls today.','There has been a call today.','There were three calls today.'],
+      ['The station is near my house.','The station is far from my house.','The station is close to my house.']
+    ];
+    let L={items:[],i:0,score:0,locked:false,target:''};
+    function startListen(){L={items:shuffle(LBANK).slice(0,10),i:0,score:0,locked:false,target:''};$('#lScore').textContent=0;drawListen()}
+    function drawListen(){L.locked=false;const set=L.items[L.i];L.target=set[Math.floor(Math.random()*set.length)];L.opts=shuffle(set);$('#lRound').textContent=L.i+1;
+      $('#listenBox').innerHTML=`<div class="listen-stage"><button type="button" class="big-play" id="lPlay" aria-label="Play the sentence">▶</button><div><button type="button" class="mini light" id="lSlow">🐢 Play slowly</button><p class="listen-help">Listen as many times as you need. Then choose the sentence you heard.</p></div></div><div class="listen-options">${L.opts.map((o,k)=>`<button class="answer" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="feedback" id="lFeed">Press ▶ to hear the sentence.</div><button class="next" id="lNext">${L.i===L.items.length-1?'See result':'Next round →'}</button>`;
+      $('#lPlay').addEventListener('click',e=>say(L.target,e.currentTarget));$('#lSlow').addEventListener('click',e=>say(L.target,e.currentTarget,{rate:.6}));
+      $$('#listenBox .answer').forEach(b=>b.addEventListener('click',()=>{if(L.locked)return;L.locked=true;const pick=L.opts[+b.dataset.k],ok=pick===L.target;$$('#listenBox .answer').forEach(x=>{x.disabled=true;if(L.opts[+x.dataset.k]===L.target)x.classList.add('correct')});if(!ok)b.classList.add('wrong');if(ok)L.score++;$('#lScore').textContent=L.score;$('#lFeed').innerHTML=`<b>${ok?'Correct — great ear!':'Not quite.'}</b> You heard: “${esc(L.target)}” ${sp(L.target)}`;$('#lNext').classList.add('show')}));
+      $('#lNext').addEventListener('click',()=>{L.i++;if(L.i<L.items.length)drawListen();else{$('#listenBox').innerHTML=`<div class="result"><b>${L.score}/10</b><h3 class="display">${L.score>=9?'Excellent ear.':L.score>=6?'Good listening — try again on Slow, then Natural.':'Use the Slow button and repeat each sentence aloud.'}</h3><button class="btn btn-primary" id="lAgain">New rounds ↺</button></div>`;$('#lAgain').addEventListener('click',startListen)}})}
+    startListen();
+
+    /* ================= FINAL QUIZ ================= */
+    const QBANK=[
+      {q:'The speaker wants you to move toward them. “Please come ___.”',a:['there','here','far','later'],c:1,e:'Here identifies the speaker’s current place.',s:'Please come here.'},
+      {q:'The airport is a great distance ___ the city center.',a:['far the','far from','close','near to from'],c:1,e:'Use far from before the reference point.',s:'The airport is far from the city center.'},
+      {q:'The café is ___ my hotel.',a:['close to','close','here to','far to'],c:0,e:'Close needs to before a noun reference point.',s:'The café is close to my hotel.'},
+      {q:'I cannot talk now. I will call you ___.',a:['here','near','later','this'],c:2,e:'Later points to an unspecified time after now.',s:'I cannot talk now. I will call you later.'},
+      {q:'The keys are beside the speaker. “___ keys are mine.”',a:['That','Those','This','These'],c:3,e:'These points to multiple nearby objects.',s:'These keys are mine.'},
+      {q:'Move the package away from the speaker. “Please ___ it there.”',a:['bring','come','take','near'],c:2,e:'Take normally moves an object away from the center.',s:'Please take it there.'},
+      {q:'Which sentence is natural?',a:['Go to there.','Come to here.','Go there.','Go in there to.'],c:2,e:'Here and there normally do not take the preposition to.',s:'Go there.'},
+      {q:'The station is a short distance away. “The station is ___.”',a:['nearby','far from','later','that'],c:0,e:'Nearby can stand alone without an object.',s:'The station is nearby.'},
+      {q:'I arrived in Bogotá three days ___.',a:['before','ago','in','later'],c:1,e:'Amount of past time + ago.',s:'I arrived in Bogotá three days ago.'},
+      {q:'___ a pharmacy near here? I need some medicine.',a:['Is there','Are there','Has','There is'],c:0,e:'One pharmacy → Is there…? Questions put the verb first.',s:'Is there a pharmacy near here? I need some medicine.'},
+      {q:'In my city ___ many beautiful parks.',a:['has','there is','there are','have'],c:2,e:'Many parks = plural → there are. Hay ≠ has / have.',s:'In my city there are many beautiful parks.'},
+      {q:'There ___ much traffic this morning, so I arrived early.',a:["weren't","wasn't","aren't","isn't any"],c:1,e:'Traffic is uncountable; this morning is past → wasn’t.',s:"There wasn't much traffic this morning, so I arrived early."},
+      {q:'Look! There’s a taxi over ___.',a:['here to','there','to there','near'],c:1,e:'Two theres: existence (there’s) + place (over there).',s:"Look! There's a taxi over there."},
+      {q:'How many students ___ in your class?',a:['is there','are there','there are','have'],c:1,e:'How many + plural → are there?',s:'How many students are there in your class?'},
+      {q:'Tomorrow there ___ a big meeting at the office.',a:['will be','will is','are going','is will'],c:0,e:'Future: there will be. After will → be.',s:'Tomorrow there will be a big meeting at the office.'},
+      {q:'There ___ a sofa and two chairs in the living room.',a:['is','are','be','has'],c:0,e:'In a list, the first noun decides: a sofa → is.',s:'There is a sofa and two chairs in the living room.'}
+    ];
+    let questions=[],qi=0,score=0,locked=false;const quiz=$('#quiz');$('#qTotal').textContent=QBANK.length;
+    function startQuiz(){questions=shuffle(QBANK);qi=0;score=0;$('#score').textContent=0;drawQuiz()}
+    function drawQuiz(){locked=false;const x=questions[qi];quiz.innerHTML=`<div class="question">${qi+1}. ${x.q}</div><div class="answers">${x.a.map((a,i)=>`<button class="answer" data-i="${i}">${esc(a)}</button>`).join('')}</div><div class="feedback" id="feedback">Choose the expression that matches the reference point.</div><button class="next" id="next">${qi===questions.length-1?'See result':'Next →'}</button>`;$$('#quiz .answer').forEach(b=>b.addEventListener('click',answer));$('#next').addEventListener('click',next)}
+    function answer(e){if(locked)return;locked=true;const x=questions[qi],n=+e.currentTarget.dataset.i,c=x.c;$$('#quiz .answer').forEach((b,i)=>{b.disabled=true;if(i===c)b.classList.add('correct');if(i===n&&i!==c)b.classList.add('wrong')});if(n===c)score++;$('#score').textContent=score;$('#feedback').innerHTML=`<b>${n===c?'Correct.':'Not quite.'}</b> ${x.e}<br><span style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:700">${sp(x.s)} ${esc(x.s)}</span>`;$('#next').classList.add('show');say(x.s,$('#feedback .say'))}
+    function next(){qi++;if(qi<questions.length)drawQuiz();else{const tot=questions.length,p=score/tot;quiz.innerHTML=`<div class="result"><b>${score}/${tot}</b><h3 class="display">${p>=.88?'Reference decoded.':p>=.6?'Good progress — review the contrasts and the room lab.':'Return to the center and try again.'}</h3><button class="btn btn-primary" id="restart">Try again ↺</button></div>`;$('#restart').addEventListener('click',startQuiz)}}
+    startQuiz();
+
+    injectSpeak();
+    const revealObserver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('seen')}),{threshold:.08});$$('.reveal').forEach(e=>revealObserver.observe(e));const sections=[...document.querySelectorAll('header[id],section[id]')],links=[...document.querySelectorAll('.nav-shell a')];const navObserver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-20% 0px -70%'});sections.forEach(s=>navObserver.observe(s));
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()});
+  })();
+  </script>
 </body>
 </html>
